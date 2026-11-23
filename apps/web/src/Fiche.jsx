@@ -1,46 +1,167 @@
-import React from 'react'
+import React, { useState } from 'react'
 
-export function Fiche({ p, score, onClose, nuanceLabel }) {
+const RISQUE_LABEL = {
+  inondation: 'Inondation',
+  mvt_terrain: 'Mouvement de terrain',
+  seisme: 'Séisme',
+  feu_foret: 'Feu de forêt',
+  industriel: 'Risque industriel',
+  transport_matiere_dangereuse: 'Transport de matières dangereuses',
+}
+
+function L({ href, children }) {
+  return <li><a href={href} target="_blank" rel="noreferrer">{children}</a></li>
+}
+
+export default function Panel({ p, score, nuanceLabel, blocLabel, onClose }) {
+  const [open, setOpen] = useState(true)
+  const [side, setSide] = useState('droite')
+  if (!open) {
+    return (
+      <div className={'local_dessus bar ' + (side === 'droite' ? '' : 'gauche')}>
+        <strong>{p.nom}</strong>
+        <button type="button" onClick={() => setOpen(true)} aria-label="Déplier">⌄</button>
+        <button type="button" aria-label="Fermer" onClick={onClose}>✕</button>
+      </div>
+    )
+  }
+
+  const risques = (p.rl || '').split(' ').filter(Boolean)
+  const stabRows = [
+    ['Municipales 2020', p.m20n, p.m20b],
+    ['Présidentielle 2022 (T1, commune)', p.p22c, p.p22b],
+    ['Législatives 2022 (circo.)', p.l22n, p.l22b],
+    ['Législatives 2024 (député élu)', p.l24n, p.l24b],
+  ]
+
   return (
-    <div className="fiche">
-      <button className="close" type="button" onClick={onClose} aria-label="Fermer">✕</button>
-      <h2>{p.nom}</h2>
-      <p className="muted">{p.dep} — {p.deplab} · code INSEE {p.insee}{p.segment ? ` · ${p.segment}` : ''}</p>
+    <div className={'local_dessus ' + (side === 'droite' ? '' : 'gauche')} id="local_dessus">
+      <button type="button" className="local_dessus_fermer" onClick={() => setOpen(false)} aria-label="Replier">⌃</button>
+      <button type="button" className="local_dessus_deplacer" onClick={() => setSide(side === 'droite' ? 'gauche' : 'droite')} aria-label="Déplacer">⇄</button>
+      <button type="button" className="local_dessus_close" onClick={onClose} aria-label="Fermer">✕</button>
 
-      <div className="scorebox">
-        <span className="big">{score == null ? 'n/d' : Math.round(score)}</span>
-        <span className="muted">score d'adéquation /(100)</span>
+      <div className="local_dessus_info">
+        <h4>{p.nom}</h4>
+        <p className="muted small">
+          {p.dep} — {p.deplab} · INSEE {p.insee}
+          {p.segment ? ` · secteur ${p.segment}` : ''}
+        </p>
+        <div className="scorebox">
+          <span className="big">{score == null ? '–' : Math.round(score)}</span>
+          <span className="muted">score d’adéquation / 100</span>
+        </div>
       </div>
 
-      <h3>Municipales 2026</h3>
-      <table>
+      <h4 className="local_soustitre">Municipales 2026</h4>
+      <table className="elec-res">
         <tbody>
           {p.nuance ? (
             <>
               <tr><th>Orientation</th><td>{p.orientation}</td></tr>
               <tr><th>Nuance</th><td>{p.nuance} — {nuanceLabel(p.nuance)}</td></tr>
               <tr><th>Liste gagnante</th><td>{p.liste}</td></tr>
-              <tr><th>Tête de liste (maire)</th><td>{p.head || '—'}</td></tr>
+              <tr><th>Tête de liste (élue)</th><td>{p.head || '—'}</td></tr>
               <tr><th>Tour décisif</th><td>{p.tour}</td></tr>
-              <tr><th>Voix</th><td>{p.voix} ({p.pexpr})</td></tr>
-              <tr><th>Sièges</th><td>{p.sieges}</td></tr>
+              <tr><th>Voix</th><td className="tc_nombre">{p.voix} {p.pexpr ? `(${p.pexpr})` : ''}</td></tr>
+              <tr><th>Sièges</th><td className="tc_nombre">{p.sieges}</td></tr>
             </>
           ) : (
-            <tr><td>{'Commune non notée (< 1 000 hab.)'}</td></tr>
+            <tr><td>Aucune donnée municipale 2026 (commune &lt; 1 000 hab. ou non renseignée)</td></tr>
           )}
         </tbody>
       </table>
 
-      {p.wiki && (
-        <p>
-          <a href={p.wiki} target="_blank" rel="noreferrer">Page Wikipédia de la commune →</a>
-        </p>
+      <h4 className="local_soustitre">Stabilité politique (2020 → 2024)</h4>
+      {p.stab != null && p.stab !== '' ? (
+        <table className="elec-res">
+          <tbody>
+            <tr className="th2">
+              <th>Scrutin</th><th>Bloc majoritaire</th><th>= 2026 ?</th>
+            </tr>
+            {stabRows.map(([label, nuance, bloc]) => (
+              <tr key={label}>
+                <td>{label}</td>
+                <td>
+                  {nuance
+                    ? `${nuance} (${blocLabel(bloc) || 'n/d'})`
+                    : <i className="muted">n/d</i>}
+                </td>
+                <td className="tc_nombre">
+                  {nuance && bloc
+                    ? (bloc === p.orientation ? '✓' : '✗')
+                    : '—'}
+                </td>
+              </tr>
+            ))}
+            <tr>
+              <th>Concordance</th>
+              <td colSpan="2">
+                {p.stab}/{p.stabn} scrutins alignés sur le bloc 2026
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      ) : (
+        <p className="muted small">Stabilité non calculée pour cette commune.</p>
       )}
 
-      <p className="muted small">
-        Prix immobilier (DVF), géorisques, climat/hygrométrie et végétation : couches en cours
-        d'intégration (cf. docs/TODO.md — REF-09 à REF-18).
+      <h4 className="local_soustitre">Géorisques</h4>
+      <table className="elec-res">
+        <tbody>
+          <tr><th>Zone sismique</th><td>{p.sdl || <i className="muted">n/d</i>}</td></tr>
+          <tr><th>Radon</th><td>Classe {p.rdc || 'n/d'} (potentiel 1 = faible, 3 = élevé)</td></tr>
+          <tr><th>Retrait-gonflement argiles</th><td>{p.rgal ? `Exposition ${p.rgal.replace('Exposition ', '').toLowerCase()}` : 'n/d'}</td></tr>
+          <tr><th>Argiles (BRGM/ClimaScore)</th><td>{p.arc ? `Classe ${p.arc}` : 'n/d'}</td></tr>
+          <tr>
+            <th>Risques Signalés (GASPAR)</th>
+            <td>
+              {p.rn ? `${p.rn} type(s) : ${risques.map((r) => RISQUE_LABEL[r] || r).join(', ')}` : 'aucun renseigné'}
+            </td>
+          </tr>
+          <tr><th>PPRn</th><td className="tc_nombre">{p.ppn != null && p.ppn !== '' ? p.ppn : 'n/d'}</td></tr>
+          <tr><th>Cat'Nat (arrêtés au total/10 ans)</th><td className="tc_nombre">{p.ctot ?? 'n/d'} / {p.c10 ?? 'n/d'}</td></tr>
+          <tr><th>Incendies (2010-2023)</th><td className="tc_nombre">{p.fen ?? 'n/d'}{p.fs ? ` · ${p.fs} ha` : ''}</td></tr>
+        </tbody>
+      </table>
+
+      <h4 className="local_soustitre">Climat (normales 1991-2020 vs 1961-1990)</h4>
+      <table className="elec-res">
+        <tbody>
+          <tr><th>T° moyenne annuelle</th><td className="tc_nombre">{p.tann} °C</td></tr>
+          <tr><th>Évolution T° depuis 1961-1990</th><td className="tc_nombre">+{p.tsh} °C</td></tr>
+          <tr><th>Précipitations annuelles</th><td className="tc_nombre">{p.pann} mm</td></tr>
+          <tr><th>Évolution précipitations</th><td className="tc_nombre">{p.psh} %</td></tr>
+          <tr><th>T° janvier / juillet</th><td className="tc_nombre">{p.tjan} °C / {p.tjul} °C</td></tr>
+        </tbody>
+      </table>
+
+      <h4 className="local_soustitre">Végétation & biodiversité</h4>
+      <p className="small">
+        {p.zn === '1'
+          ? `Au moins une ZNIEFF de type 1 intersecte la commune (${p.znn} site(s) dans la boîte englobante).`
+          : p.zn === '0'
+            ? 'Aucune ZNIEFF de type 1 identifiée dans la boîte englobante de la commune.'
+            : <span className="muted">n/d (hors métropole ou couche manquante)</span>}
       </p>
+
+      <h4 className="local_soustitre">Liens officiels</h4>
+      <ul className="liens_officiels">
+        <L href={`https://www.georisques.gouv.fr/mes-risques/connaitre-les-risques-pres-de-chez-moi/rapport?code_insee=${p.insee}`}>
+          Fiche Géorisques de la commune →
+        </L>
+        {p.wiki && <L href={p.wiki}>Page Wikipédia de la commune →</L>}
+        {p.curl && <L href={p.curl}>Fiche climat weatheo de la commune →</L>}
+        <L href="https://inpn.mnhn.fr/zone/znieff">INPN — Zones naturelles ZNIEFF →</L>
+        <L href="https://www.data.gouv.fr/fr/datasets/elections-municipales-2026-resultats-du-premier-tour/">
+          data.gouv — municipales 2026 (T1) →
+        </L>
+        <L href="https://www.data.gouv.fr/fr/datasets/elections-municipales-2026-resultats-du-second-tour/">
+          data.gouv — municipales 2026 (T2) →
+        </L>
+        <L href="https://www.georisques.gouv.fr/mes-risques/connaitre-les-risques-pres-de-chez-moi">
+          Géorisques — connaître les risques près de chez moi →
+        </L>
+      </ul>
     </div>
   )
 }

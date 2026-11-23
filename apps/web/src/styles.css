@@ -1,54 +1,236 @@
+@charset "utf-8";
+
 * { box-sizing: border-box; }
-html, body, #root { height: 100%; margin: 0; }
-body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #1c1c1e; }
 
-.app { display: flex; height: 100%; }
-
-.sidebar {
-  width: 320px; flex: none; overflow-y: auto; padding: 16px;
-  background: #fafafa; border-right: 1px solid #e3e3e6;
-}
-.sidebar h1 { font-size: 1.2rem; margin: 0 0 4px; }
-.sidebar h2 { font-size: 0.85rem; margin: 0 0 8px; color: #555; }
-
-.block { margin: 12px 0; display: flex; flex-direction: column; gap: 4px; }
-.block input[type='search'],
-.block select {
-  width: 100%; padding: 6px 8px; border: 1px solid #c9c9cf; border-radius: 6px;
-  font-size: 0.9rem; background: #fff;
-}
-.block input[type='range'] { width: 100%; }
-.inline { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; }
-.weights label.row-between { font-size: 0.8rem; }
-.weights input[type='number'] { width: 64px; padding: 3px 6px; border: 1px solid #c9c9cf; border-radius: 4px; }
-.weights button {
-  margin-top: 6px; padding: 5px 10px; border: 1px solid #c9c9cf; background: #fff;
-  border-radius: 6px; cursor: pointer; font-size: 0.8rem;
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  color: #333;
+  background-color: #f5f7f9;
 }
 
-.row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.muted { color: #666; }
-.small { font-size: 0.75rem; }
-
-.content { flex: 1; position: relative; }
-.map { position: absolute; inset: 0; }
-
-.fiche {
-  position: absolute; top: 12px; right: 12px; width: 340px; max-height: calc(100% - 24px);
-  overflow-y: auto; background: #fff; border-radius: 10px;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25); padding: 14px 16px; z-index: 1000;
+.page {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 1em 2em;
 }
-.fiche h2 { margin: 0 8px 2px 0; font-size: 1.15rem; }
-.fiche h3 { font-size: 0.85rem; margin: 12px 0 4px; color: #555; text-transform: uppercase; letter-spacing: 0.04em; }
-.fiche .close {
-  float: right; border: none; background: none; font-size: 1rem; cursor: pointer; color: #666;
-}
-.fiche table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-.fiche th { text-align: left; color: #666; font-weight: 500; width: 45%; padding: 3px 0; vertical-align: top; }
-.fiche td { padding: 3px 0; }
-.scorebox { display: flex; align-items: baseline; gap: 8px; margin: 8px 0; }
-.scorebox .big { font-size: 1.8rem; font-weight: 700; }
-.fiche a { color: #0b57d0; }
 
-.loading, .error { display: grid; place-items: center; height: 100%; font-size: 1rem; color: #555; }
-.error { color: #b3261e; }
+h1.titre {
+  text-align: center;
+  font-size: 1.5em;
+  margin: 0.7em 0 0.4em;
+}
+
+.loading, .error { padding: 2em; text-align: center; color: #666; }
+
+/* ---- Bandeau de navigation (modèle carte-nav Unistra) ---- */
+.carte-nav {
+  display: grid;
+  grid-template-columns: auto 5fr repeat(5, auto) 3fr auto;
+  gap: 2px 4px;
+  background-color: #E2F2FC;
+  padding: 4px;
+  margin: 0.5em 0;
+  align-items: stretch;
+}
+
+.carte-nav div {
+  text-align: center;
+  padding: 0.3em;
+  background-color: #F1F9FE;
+  display: grid;
+  align-content: center;
+  font-size: 0.92em;
+}
+
+.carte-nav .nav-home { text-align: right; padding-right: 1em; }
+.carte-nav .nav-compteur { font-size: 0.85em; color: #445; }
+.carte-nav .nav-label { text-align: right; padding-right: 1em; }
+
+.carte-nav .nav-mode { padding: 0; }
+.carte-nav .nav-mode button {
+  width: 100%; height: 100%;
+  border: none; background: transparent; cursor: pointer;
+  font: inherit; color: #225; padding: 0.3em 0.6em;
+}
+.carte-nav .nav-mode.actif button {
+  background-color: #1b5fa3;
+  color: #fff;
+}
+.carte-nav .nav-mode.actif { background-color: #F1F9FE; }
+
+/* ---- Zone carte ---- */
+.carte-zone { position: relative; }
+.mapwrap {
+  position: relative;
+  height: 74vh;
+  min-height: 520px;
+  border: 1px solid #bcd6ec;
+  background: #fff;
+}
+.map { height: 100%; width: 100%; }
+
+/* Tooltip survol */
+.leaflet-tooltip.commune-tip {
+  background: #fff;
+  border: 1px solid #bcd6ec;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+  color: #222;
+  font-size: 0.85em;
+  line-height: 1.35;
+}
+
+/* ---- Panneau d'information (modèle #local_dessus Unistra) ---- */
+.local_dessus {
+  position: absolute;
+  top: 8px;
+  width: 340px;
+  max-height: calc(100% - 100px);
+  overflow-y: auto;
+  background-color: #fff;
+  border: 1px solid #bcd6ec;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  padding: 0.5em;
+  z-index: 1000;
+  font-size: 0.88em;
+}
+.local_dessus { right: 8px; }
+.local_dessus.gauche { right: auto; left: 8px; }
+.local_dessus.bar {
+  position: absolute;
+  width: auto;
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+  padding: 0.3em 0.6em;
+  max-height: none;
+  overflow: visible;
+}
+.local_dessus_close, .local_dessus_fermer, .local_dessus_deplacer, .local_titre button, .local_gauche_ouvrir {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: #333;
+  font-size: 1em;
+}
+.local_dessus_close { position: absolute; top: 8px; right: 10px; }
+.local_dessus_fermer { position: absolute; top: 8px; right: 28px; }
+.local_dessus_deplacer { position: absolute; top: 8px; right: 46px; }
+.local_dessus_info { margin-right: 56px; }
+
+.local_dessus_info h4 { color: #333; margin-top: 0; margin-bottom: 0.3em; font-size: 1.1em; }
+
+.local_soustitre {
+  color: #333;
+  font-size: 0.95em;
+  margin: 0.8em 0 0.3em;
+  border-bottom: 1px solid #dde6ee;
+  padding-bottom: 0.15em;
+}
+
+.muted { color: #777; }
+.small { font-size: 0.92em; }
+
+.scorebox { display: flex; align-items: baseline; gap: 0.5em; margin: 0.4em 0; }
+.scorebox .big { font-size: 1.9em; font-weight: 700; color: #1b5fa3; }
+
+/* ---- Tables résultats (modèle .elec-res Unistra : bordures pointillées) ---- */
+table.elec-res { border-collapse: collapse; width: 100%; margin-bottom: 0.4em; }
+.elec-res td, .elec-res th {
+  border: none;
+  background-color: #fafdff;
+  text-align: left;
+  padding: 0.22em 0.35em;
+  vertical-align: top;
+}
+.elec-res tr.th2 th { border-bottom: 1px dotted #333; }
+.elec-res tr:not(.th2) td, .elec-res tr:not(.th2) th { border-bottom: 1px dotted #999; box-shadow: none; }
+.elec-res td.tc_nombre { min-width: 4.25em; text-align: right; }
+
+.liens_officiels { margin: 0.2em 0; padding-left: 1.1em; }
+.liens_officiels li { margin: 0.15em 0; }
+a { color: #1b5fa3; }
+a:hover { color: #d9531e; }
+
+/* ---- Panneau des réglettes (modèle panneau flottant gauche) ---- */
+.local_gauche {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 300px;
+  max-height: calc(100% - 70px);
+  overflow-y: auto;
+  background-color: #fff;
+  border: 1px solid #bcd6ec;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  padding: 0.5em;
+  z-index: 1000;
+  font-size: 0.85em;
+}
+.local_gauche.ferme { width: auto; max-height: none; }
+.local_titre {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  margin-bottom: 0.3em;
+}
+.reglette { margin-bottom: 0.45em; }
+.reglette-head { display: flex; justify-content: space-between; gap: 0.5em; }
+.reglette strong { color: #1b5fa3; white-space: nowrap; }
+.reglette input[type="range"] { width: 100%; accent-color: #1b5fa3; margin: 0.1em 0; }
+.reglette-neutral { font-size: 0.85em; color: #888; }
+.inline { display: block; margin: 0.4em 0; }
+.block { margin: 0.4em 0; display: block; }
+.reinit { margin: 0.6em 0; padding: 0.3em 0.8em; border: 1px solid #bcd6ec; background: #F1F9FE; cursor: pointer; }
+
+/* ---- Recherche en bas (modèle #local_bas Unistra) ---- */
+.local_bas {
+  position: absolute;
+  bottom: 12px;
+  left: 8px;
+  z-index: 1000;
+  width: 300px;
+}
+.local_bas input[type="search"] {
+  width: 100%;
+  padding: 0.45em 0.6em;
+  border: 1px solid #bcd6ec;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  font: inherit;
+}
+.local_bas_results {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0.2em;
+  background: #fff;
+  border: 1px solid #bcd6ec;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  max-height: 240px;
+  overflow-y: auto;
+}
+.local_bas_results button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: 0.25em 0.4em;
+  cursor: pointer;
+  font: inherit;
+}
+.local_bas_results button:hover { background: #F1F9FE; }
+
+/* ---- Pied de page (source / légal / CC-BY-SA) ---- */
+.pied {
+  font-size: 0.8em;
+  color: #555;
+  margin-top: 0.8em;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .carte-nav { grid-template-columns: 1fr 1fr; }
+  .local_gauche { width: 240px; }
+  .local_dessus { width: 300px; }
+}

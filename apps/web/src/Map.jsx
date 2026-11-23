@@ -3,10 +3,11 @@ import L from 'leaflet'
 
 const PaneId = 'communes-pane'
 
-const Map = forwardRef(function Map({ all, mode, onSelect }, ref) {
+const Map = forwardRef(function Map({ features, colorFn, tooltipFn, onSelect }, ref) {
   const el = useRef(null)
   const map = useRef(null)
   const layer = useRef(null)
+  const byInsee = useRef(new Map())
 
   useEffect(() => {
     map.current = L.map(el.current, {
@@ -25,6 +26,13 @@ const Map = forwardRef(function Map({ all, mode, onSelect }, ref) {
       pane: PaneId,
       style: () => ({ weight: 0.3, color: '#7d7d7d', fillOpacity: 0.75 }),
       onEachFeature: (f, ly) => {
+        byInsee.current.set(f.properties.insee, ly)
+        ly.bindTooltip(() => tooltipFn(f.properties), {
+          sticky: true,
+          direction: 'top',
+          className: 'commune-tip',
+          opacity: 1,
+        })
         ly.on('click', () => onSelect(f))
         ly.on('mouseover', () => ly.setStyle({ weight: 1.5, fillOpacity: 0.95 }))
         ly.on('mouseout', () => ly.setStyle({ weight: 0.3, fillOpacity: 0.75 }))
@@ -33,38 +41,31 @@ const Map = forwardRef(function Map({ all, mode, onSelect }, ref) {
     return () => map.current.remove()
   }, [])
 
-  function fillColor(p, currentMode) {
-    if (currentMode === 'orientation') {
-      const c = {
-        gauche: '#d64545',
-        'extrême droite': '#2d2a4a',
-        'droite/centre': '#4a6fc4',
-        'autre/div': '#9aa0a6',
-      }
-      return c[p.orientation] || '#c8ccd0'
-    }
-    if (p.score_elect == null) return '#c8ccd0'
-    const t = Math.max(0, Math.min(1, p.score_elect / 100))
-    return `hsl(${10 + t * 110}, 62%, 48%)`
-  }
-
-  function setFeatures(features, currentMode) {
+  useEffect(() => {
+    if (!layer.current) return
+    byInsee.current.clear()
     layer.current.clearLayers()
     layer.current.addData({
       type: 'FeatureCollection',
       features: features.filter((f) => f.geometry),
     })
     layer.current.setStyle((f) => ({
-      fillColor: fillColor(f.properties, currentMode),
+      fillColor: colorFn(f.properties),
       color: '#7d7d7d',
       weight: 0.3,
       fillOpacity: 0.75,
     }))
-  }
+  }, [features, colorFn])
 
   useEffect(() => {
-    ref.current = { setFeatures }
-  }, [mode, all])
+    if (ref) ref.current = { flyTo: (insee) => {
+      const ly = byInsee.current.get(insee)
+      if (ly && map.current) {
+        map.current.flyToBounds(ly.getBounds(), { maxZoom: 12, duration: 0.8 })
+        ly.fire('mouseover')
+      }
+    } }
+  }, [ref])
 
   return <div ref={el} className="map" />
 })

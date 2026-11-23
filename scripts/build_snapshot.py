@@ -5,7 +5,11 @@ Entrées :
   - scripts/data/communes_electorat.csv (socle électoral municipales 2026, communes >= 1000 hab.)
   - France GeoJSON (gregoiredavid/france-geojson, master) : contours communes simplifiés
 
-Optionnel (échec toléré) :
+Couches optionnelles (échec toléré) :
+  - scripts/data/communes_stabilite.csv   (municipales 2020, prés. 2022, lég. 2022/2024)
+  - scripts/data/communes_climat.csv      (weatheo/CODELIO : T et précipitations)
+  - scripts/data/communes_georisques.csv  (API géorisques v1 + ClimaScore)
+  - scripts/data/communes_znieff.csv      (WFS GeoPF, ZNIEFF de type 1)
   - grille de densité INSEE -> segment urbain/périurbain/rural
 
 Usage :
@@ -28,6 +32,50 @@ SEG_MAP = {
     '1': 'urbain', '2': 'urbain', '3': 'périurbain',
     '4': 'rural', '5': 'rural', '6': 'rural', '7': 'rural',
 }
+
+# Colonnes des couches -> noms de propriétés compacts du snapshot.
+LAYER_MAP = {
+    'communes_stabilite.csv': {
+        'mun20_nuance': 'm20n', 'mun20_bloc': 'm20b',
+        'pres22_cand': 'p22c', 'pres22_bloc': 'p22b', 'pres22_pct': 'p22pct',
+        'leg22_nuance': 'l22n', 'leg22_bloc': 'l22b',
+        'leg24_nuance': 'l24n', 'leg24_bloc': 'l24b',
+        'stab_matches': 'stab', 'stab_known': 'stabn',
+    },
+    'communes_climat.csv': {
+        't_ann': 'tann', 't_shift': 'tsh', 'precip_ann': 'pann',
+        'precip_shift_pct': 'psh', 't_jan': 'tjan', 't_jul': 'tjul', 'url': 'curl',
+    },
+    'communes_georisques.csv': {
+        'sismique_zone': 'sz', 'sismique_libelle': 'sdl',
+        'radon_classe': 'rdc', 'rga_code': 'rga', 'rga_libelle': 'rgal',
+        'argiles_classe': 'arc', 'argiles_bat_forte': 'arbf',
+        'risques_n': 'rn', 'risques_list': 'rl', 'pprn_n': 'ppn',
+        'catnat_total': 'ctot', 'catnat_5ans': 'c5', 'catnat_10ans': 'c10',
+        'catnat_types': 'cty', 'feux_n': 'fen', 'feux_surface_ha': 'fs',
+        'georisques_score': 'gsc',
+    },
+    'communes_znieff.csv': {
+        'znieff_n': 'znn', 'znieff_presence': 'zn',
+    },
+}
+
+
+def load_layers():
+    layers = {}
+    data_dir = os.path.join(ROOT, 'scripts', 'data')
+    for fname, cmap in LAYER_MAP.items():
+        path = os.path.join(data_dir, fname)
+        if not os.path.exists(path):
+            print('couche absente, ignorée :', fname)
+            continue
+        joined = {}
+        with open(path, encoding='utf-8', newline='') as f:
+            for r in csv.DictReader(f):
+                joined.setdefault(r['insee'], {dst: r.get(src, '') for src, dst in cmap.items()})
+        layers[fname] = joined
+        print('couche fusionnée :', fname, '(', len(joined), 'communes )')
+    return layers
 
 
 def download(url, dst):
@@ -113,6 +161,7 @@ def round_coords(o, nd=5):
 def main():
     electorat = load_electorat()
     densite = load_densite()
+    layers = load_layers()
     print('communes électoral :', len(electorat), '| segments :', len(densite))
 
     geo_path = download(GEO_URL, os.path.join(CACHE, 'communes-avec-outre-mer.geojson'))
@@ -145,6 +194,10 @@ def main():
             'wiki': e['wiki'] if e else '',
             'segment': densite.get(code, ''),
         }
+        for joined in layers.values():
+            extra = joined.get(code)
+            if extra:
+                props.update(extra)
         f['properties'] = props
         f['geometry'] = simplify_geometry(f.get('geometry'))
         feats.append(f)
