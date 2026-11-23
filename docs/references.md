@@ -1,0 +1,69 @@
+# Fichier de référence — jeux de données
+
+Fiche de chaque donnée listée dans [`TODO.md`](TODO.md). Clé de jointure universelle : **Code INSEE**.
+
+## REF-01 · Résultats municipales 2026 – 1er tour (communes)
+- **Source :** Ministère de l'Intérieur, dataset `elections-municipales-2026-resultats-du-premier-tour` (data.gouv.fr)
+- **Format :** CSV `;` / UTF-8-sig, 34 836 lignes (~14 Mo)
+- **Vérification :** cf. [`../checks/2026-11-23_check-01-donnees-electorales.md`](../checks/2026-11-23_check-01-donnees-electorales.md)
+- **Note :** nuances politiques publiées uniquement pour les communes ≥ 1 000 hab.
+
+## REF-02 · Résultats municipales 2026 – 2e tour (communes + secteurs PLM)
+- **Source :** dataset `elections-municipales-2026-resultats-du-second-tour` (data.gouv.fr)
+- **Format :** CSV `;` / UTF-8-sig — 1 526 communes communes + 29 secteurs (Paris 14, Marseille 8, Lyon 7)
+- **Vérification :** cf. check-01
+- **Note :** résultats citywide des PLM dans le fichier communes ; mairies confirmées (Grégoire, Payan, Doucet).
+
+## REF-03 · Candidatures 1er tour (têtes de liste)
+- **Source :** dataset `elections-municipales-2026-listes-candidates-au-premier-tour` (data.gouv.fr)
+- **Format :** CSV `;` / UTF-8-sig, colonne `Tête de liste` = `OUI` (~145 Mo)
+- **Clé :** (Code département, Code circonscription = code INSEE, Numéro de panneau)
+- **Vérification :** cf. check-01 (580 têtes de liste complétées)
+
+## REF-04 · Répertoire national des élus (RNE)
+- **Source :** data.gouv.fr, jeu `repertoire-national-des-elus`
+- **Format :** CSV / JSON, mis à jour régulièrement
+- **Usage :** parti d'appartenance, mandats, date de naissance.
+
+## REF-05 · Historique électoral par bureau de vote
+- **Source :** préfectures / précédents datasets du ministère (présidentielles 2022, législatives 2024)
+- **Usage :** trajectoires politiques, mobilisation.
+
+## REF-06 · Admin Express (IGN)
+- **Source :** data.gouv.fr, jeu `admin-express` (IGN)
+- **Format :** GeoPackage/Shapefile, clé `code INSEE`
+- **Usage :** contours communes, surfaces, densité, cartes.
+
+## REF-07 · QPV et ZRR
+- **Source :** data.gouv.fr, jeu `quartiers-prioritaires-de-la-politique-de-la-ville` (ANCT) ; ZRR (INSEE)
+- **Usage :** typologie socio-géographique de la commune.
+
+## REF-08 · Base permanente des équipements (BPE)
+- **Source :** INSEE, Jeu `base-permanente-des-equipements`
+- **Usage :** commerce, santé, enseignement par commune (attractivité).
+
+## REF-09 · FILosofi (revenus et pauvreté)
+- **Source :** INSEE, jeu `filosofi` (grille communale de la dernière année disponible)
+- **Champs utiles :** médiane du niveau de vie, taux de pauvreté, Gini.
+- **Usage :** revenu médian des communes du score.
+
+## REF-10 · DVF (Demandes de valeurs foncières)
+- **Source :** DGFiP via data.gouv.fr, jeu `demandes-de-valeurs-foncieres`
+- **Champs utiles :** nature_mutation, valeur_fonciere, surface_reelle_bati, type_local, code_commune.
+- **Usage :** prix médian au m², volume de transactions, dynamique du marché.
+
+## REF-11 · Demande d'emploi / chômage local
+- **Source :** France Travail via data.gouv, INSEE (taux de chômage communal)
+- **Usage :** dynamique de l'emploi dans le scoring.
+
+## REF-12 · Populations légales du recensement
+- **Source :** INSEE (data.gouv), jeu `populations-legales`
+- **Usage :** population, évolution intercensitaire.
+
+## REF-13 · Pyramide des âges et ménages
+- **Source :** INSEE (recensement, IRIS communal)
+- **Usage :** âge médian, taille des ménages, part des ménages propriétaires.
+
+## REF-14 · Parc de logement (RPLS / SIT@DEL2)
+- **Source :** data.gouv (`repertoire-des-logements-locatifs-des-bailleurs-sociaux`), SIT@DEL2 (DGALN)
+- **Usage :** part de logement social, tension locative.
