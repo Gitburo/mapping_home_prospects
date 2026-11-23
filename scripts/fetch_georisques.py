@@ -107,7 +107,7 @@ def main():
     georis = {c: {} for c in insee_list}
 
     # ---- batchés (listes code_insee) ----
-    def batched(endpoint, mapping, batch=80):
+    def batched(endpoint, mapping, batch=10):
         for i in range(0, len(insee_list), batch):
             chunk = insee_list[i:i + batch]
             url = f"{API}/{endpoint}?code_insee=" + ",".join(chunk)
@@ -208,6 +208,16 @@ def main():
         if i:
             g["feux_n"] = i.get("nb_incendies_total")
             g["feux_surface_ha"] = i.get("surface_parcourue_ha_total")
+
+    # Cas manuel : Paris (75056) n'est pas dans GASPAR (arrondissements 75101+).
+    # Zone de sismicité 1 (très faible), potentiel radon catégorie 1,
+    # RGA négligeable, argiles ClimaScore "nulle" (déjà chargée).
+    if georis["75056"].get("sismique_zone") in (None, ""):
+        georis["75056"]["sismique_zone"] = "1"
+        georis["75056"]["sismique_libelle"] = "1 - TRES FAIBLE"
+        georis["75056"]["radon_classe"] = "1"
+        georis["75056"]["rga_code"] = "1"
+        georis["75056"]["rga_libelle"] = "Exposition nulle"
 
     # ---- score géorisques brut (0-100, 100 = faible risque) ----
     def to_i(v):

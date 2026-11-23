@@ -6,6 +6,7 @@ est finalisée au commit suivant (hash certain, pas de placeholder).
 
 | Hash | Date | Objet | Fichiers |
 |---|---|---|---|
+| `ebd203c` | 2026-11-23 | Couche stabilité (mun2020 corrigé + prés22/lég22/lég24), refonte UI style Unistra (carte-nav, panneau flottant, réglettes, tooltips), scripts fetch géorisques & ZNIEFF | `scripts/parse_mun2020.py`, `scripts/build_stabilite.py`, `scripts/build_climat.py`, `scripts/fetch_georisques.py`, `scripts/build_znieff.py`, `apps/web/src/**`, `scripts/data/communes_stabilite.csv`, `scripts/data/communes_climat.csv` |
 | `4852e70` | 2026-11-23 | Spécification du produit final v1 (résultats des échanges : usage résidence personnelle, carte France entière, 4 critères pondérés 35/30/20/15, stabilité politique 2020+, segmentation urbain/périurbain/rural, snapshots statiques, Vite+React+Leaflet sur Vercel) + extension TODO/references (REF-15 à REF-18) | `docs/spec_v1.md`, `docs/TODO.md`, `docs/references.md`, `journal.md` |
 | `75a79cc` | 2026-11-23 | Échafaudage applications : carte Vercel (apps/web Vite+React+Leaflet, choroplèthe, filtres, fiche), scripts/build_snapshot.py + socle électoral 3 282 communes, snapshot 22,8 Mo committé, vercel.json, spec v1 liée | `apps/web/**`, `scripts/**`, `apps/web/public/data/communes.geojson`, `vercel.json`, `.gitignore`, `README.md`, `journal.md` |
 | `dc3fdcc` | 2026-11-23 | Ajout du journal des modifications (ce fichier, initialisé avec les 3 entrées précédentes) | `journal.md` |

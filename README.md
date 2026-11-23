@@ -51,12 +51,20 @@ Clé de jointure universelle : **Code INSEE** (tous les jeux de données ci-dess
 ## 4. Structure du dépôt
 
 ```
-├── apps/web/                       # application carte (Vite + React + Leaflet)
-│   ├── public/data/communes.geojson  # snapshot statique (score + électoral, ~35k communes)
-│   └── src/                        # Map.jsx (choroplèthe), App.jsx (filtres/score), Fiche.jsx
+├── apps/web/                       # application carte (Vite + React + Leaflet), style Unistra
+│   ├── public/data/communes.geojson  # snapshot statique fusionné (~35k communes : électoral,
+│   │                                   stabilité, géorisques, climat, ZNIEFF — 29,2 Mo)
+│   └── src/                        # App.jsx (carte-nav + réglettes + recherche), Map.jsx
+│                                   #   (choroplèthe + tooltips), Fiche.jsx (panneau #local_dessus)
 ├── scripts/
-│   ├── build_snapshot.py           # génère le snapshot (géométries + électoral + densité INSEE)
-│   └── data/communes_electorat.csv # socle électoral validé (3 282 communes ≥ 1 000 hab.)
+│   ├── build_snapshot.py           # génère le snapshot (géométries + 4 couches fusionnées)
+│   ├── parse_mun2020.py            # municipales 2020 officielles → gagnant/commune (bug blocs corrigé)
+│   ├── build_stabilite.py          # stabilité politique 2020→2024 (4 scrutins, cf. REF-05)
+│   ├── build_climat.py             # climat par commune (weatheo/CODELIO, REF-19)
+│   ├── fetch_georisques.py         # API géorisques v1 + ClimaScore (REF-16, cache reprise)
+│   ├── build_znieff.py             # ZNIEFF-1 via WFS IGN/GeoPF (REF-18, cache reprise)
+│   └── data/                       # CSV par couche (communes_electorat, stabilite, climat,
+│                                   #   georisques, znieff)
 ├── checks/                         # journalisation des vérifications de la to-do
 ├── docs/
 │   ├── TODO.md, references.md      # données nécessaires et fiches de référence
@@ -73,7 +81,15 @@ Clé de jointure universelle : **Code INSEE** (tous les jeux de données ci-dess
 
 1. Importer ce dépôt sur Vercel (framework « Other », le build est déjà décrit dans `vercel.json`) ;
 2. le build compile `apps/web/` (Vite) et la carte est servie en statique ;
-3. pour régénérer le snapshot après mise à jour des données : `python3 scripts/build_snapshot.py`, puis commit du `.geojson`.
+3. pour régénérer le snapshot après mise à jour des données :
+   `python3 scripts/parse_mun2020.py` → `build_stabilite.py` → `build_climat.py` →
+   `fetch_georisques.py` (≈ 30 min, cache/reprise) → `build_znieff.py` (≈ 45 min, cache/reprise) →
+   `python3 scripts/build_snapshot.py`, puis commit du `.geojson`.
+4. dans la carte : bandeau de navigation (modes de couleurs : orientation, score, stabilité,
+   géorisques, climat), panneau flottant d'information au clic avec liens officiels
+   (fiche Géorisques par commune, Wikipédia, fiche climat weatheo, INPN, data.gouv),
+   bulle au survol, recherche en bas de carte, et **réglettes** (pondérations du score
+   + seuils de filtre) dans le panneau de gauche — aucun seuil figé dans le code.
 
 ## 6. Setup Mistral
 

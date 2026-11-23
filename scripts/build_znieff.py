@@ -38,7 +38,7 @@ def wfs_count(minx, miny, maxx, maxy, tries=4):
            f"&TYPENAMES=patrinat_znieff1:znieff1&COUNT=1"
            f"&OUTPUTFORMAT=application/json"
            f"&SRSNAME=urn:ogc:def:crs:EPSG::4326"
-           f"&BBOX={minx:.5f},{miny:.5f},{maxx:.5f},{maxy:.5f},urn:ogc:def:crs:EPSG::4326")
+           f"&BBOX={miny:.5f},{minx:.5f},{maxy:.5f},{maxx:.5f},urn:ogc:def:crs:EPSG::4326")
     for attempt in range(tries):
         with LOCK:
             wait = _last[0] + MIN_INTERVAL - time.monotonic()

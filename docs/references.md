@@ -72,9 +72,22 @@ Fiche de chaque donnée listée dans [`TODO.md`](TODO.md). Clé de jointure univ
 - **Source :** INSEE (unité urbaine 2020, aires d'attraction des villes 2020, grille de densité)
 - **Usage :** filtre de segment des communes sur la carte.
 
-## REF-16 · Géorisques (BRGM)
-- **Source :** www.georisques.gouv.fr (API ouverte) — TRI/zones inondables, zones argiles, plan prévention (PPRI/IFOP), débroussaillage
-- **Usage :** grille « risques faibles » 0–100 (30 % du score).
+## REF-16 · Géorisques (BRGM) — INTÉGRÉ
+- **Source :** API publique https://www.georisques.gouv.fr/api/v1/ (OpenAPI v3 publiée, ~5 req/s, pas de jeton ; les endpoints v2 exigent un jeton gratuit -> non utilisés)
+  - `zonage_sismique` (batch ≤ 10 codes), `radon`, `gaspar/risques`, `gaspar/pprn`, `rga?latlon=lon,lat`
+  - couches dérivées ClimaScore (argiles BRGM / GASPAR cat'Nat / BDIFF incendies) déjà structurées par commune
+- **Pièges :** batch renvoyant seulement les 10 derniers codes (API tronque à 10) ; Paris (75056) absent, arrondissements 75101+ ; WMS/WFS bloqués en sandbox, HTTP OK.
+- **Usage :** score géorisques 0-100 (« risque faible ») + détail affiché dans la fiche ; fiche officielle par commune : https://www.georisques.gouv.fr/mes-risques/connaitre-les-risques-pres-de-chez-moi/rapport?code_insee=INSEE
+
+## REF-19 · Climat par commune (weatheo/CODELIO) — INTÉGRÉ
+- **Source :** https://weatheo.com (jeu ouvert « données climatologiques par commune », dérivé Météo-France, licence ouverte) — CSV mensuel + annuel 1961-1990 vs 1991-2020 (T° moyenne, précipitations, évolutions)
+- **Champs conservés :** t_ann, t_shift, precip_ann, precip_shift_pct, t_jan, t_jul + URL de fiche par commune
+- **Usage :** sous-score climat (réglette « température idéale ») + filtres de fourchette T°/précipitations.
+
+## REF-20 · ZNIEFF de type 1 (INPN/MNHN via GeoPF/IGN) — INTÉGRÉ
+- **Source :** WFS https://data.geopf.fr/wfs/ows couche `patrinat_znieff1:znieff1` (proxy du shapefile INPN, 403 en sandbox)
+- **Piège :** ordre des axes BBOX = lat,lon (URN EPSG::4326) — pas lon,lat.
+- **Usage :** présence de ZNIEFF de type 1 (bbox de la commune, approximation géométrie simplifiée) → sous-score végétation + filtre « exiger ZNIEFF-1 ».
 
 ## REF-17 · Climat & hygrométrie (Météo-France)
 - **Source :** Météo-France ouvertes — données climatologiques de base (RR, TN, TX, HU), normales 1991–2020 ; assoc stations→commune

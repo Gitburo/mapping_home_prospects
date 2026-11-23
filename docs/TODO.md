@@ -12,7 +12,7 @@ Légende : ☐ à faire · ◐ en cours · ☑ fait et vérifié
 - [x] **REF-02** — Résultats municipales 2026, 2e tour (communes + secteurs Paris/Lyon/Marseille) — tour décisif. ☑ vérifié
 - [x] **REF-03** — Candidatures 1er tour (têtes de liste) — identification des maires. ☑ vérifié
 - [ ] **REF-04** — Répertoire national des élus (RNE) — enrichissement des 820 maires (parti, mandats).
-- [ ] **REF-05** — Présidentielle 2022 + députés législatives 2024 (couches communes/circonscriptions) — indicateur de **stabilité politique** (même caucus politique 2020→aujourd'hui, rien avant 2020).
+- [x] **REF-05** — Présidentielle 2022 + députés législatives 2024 (couches communes/circonscriptions) — indicateur de **stabilité politique** (municipales 2020 + prés. 2022 + lég. 2022 + lég. 2024, 4 scrutins, rien avant 2020). ☑ vérifié (cf. check-07)
 
 ## Courant géographique
 
@@ -20,13 +20,13 @@ Légende : ☐ à faire · ◐ en cours · ☑ fait et vérifié
 - [ ] **REF-07** — QPV (quartiers prioritaires) et ZRR — typologie socio-géographique.
 - [ ] **REF-08** — BPE (Base permanente des équipements) — services et équipements par commune.
 
-- [ ] **REF-15** — Découpages urbain/périurbain/rural (unité urbaine, aire d'attraction des villes, densité) — segmentation filtreable.
+- [◐] **REF-15** — Découpages urbain/périurbain/rural (grille de densité INSEE) — code intégré ; source INSEE en erreur 500 au moment du check-02, à régénérer.
 
 ## Couche risques / climat / végétation (spec v1)
 
-- [ ] **REF-16** — Géorisques (BRGM, API) — TRI inondation, retrait-gonflement argiles, feu de forêt → grille 0–100 « risque faible ».
-- [ ] **REF-17** — Météo-France (données climatologiques de base/normales) — pluviométrie, températures, humidité relative.
-- [ ] **REF-18** — Végétation & biodiversité — CES-Bio/OSO (occupation du sol), RPG (types agricoles), ZNIEFF (INPN) → part de nature/agriculture par commune.
+- [x] **REF-16** — Géorisques (BRGM, API v1) — sismique, radon, RGA, argiles BRGM/ClimaScore, GASPAR (risques + PPRn), cat'Nat, BDIFF incendies → score 0–100 « risque faible ». ☑ vérifié (cf. check-08)
+- [x] **REF-17** — Climat & hygrométrie — normales mensuelles et annuelles 1991-2020 vs 1961-1990 par commune (TDN/TX moyennes et précipitations, source weatheo/CODELIO dérivé Météo-France). Hygrométrie relative : non disponible dans le jeu, à reprendre (voir check-09).
+- [◐] **REF-18** — Végétation & biodiversité — ZNIEFF-1 (INPN/MNHN via WFS IGN) : présence/count par commune ✔ (cf. check-10) ; CES-Bio/OSO et RPG (parts de cultures) : restants, à intégrer en v2.
 
 ## Courant économique
 
@@ -42,5 +42,5 @@ Légende : ☐ à faire · ◐ en cours · ☑ fait et vérifié
 
 ## Production
 
-- [ ] Score composite (méthode décrite dans README §3) et calibrage des pondérations.
+- [x] Score composite calculé côté application via **réglettes interactives** (pondérations + filtres, aucun seuil figé) — à calibrer avec les retours d'usage.
 - [ ] Export automatique CSV + XLSX vers une branche `data/score-communes`.
