@@ -67,3 +67,19 @@ Fiche de chaque donnée listée dans [`TODO.md`](TODO.md). Clé de jointure univ
 ## REF-14 · Parc de logement (RPLS / SIT@DEL2)
 - **Source :** data.gouv (`repertoire-des-logements-locatifs-des-bailleurs-sociaux`), SIT@DEL2 (DGALN)
 - **Usage :** part de logement social, tension locative.
+
+## REF-15 · Segmentation urbain / périurbain / rural
+- **Source :** INSEE (unité urbaine 2020, aires d'attraction des villes 2020, grille de densité)
+- **Usage :** filtre de segment des communes sur la carte.
+
+## REF-16 · Géorisques (BRGM)
+- **Source :** www.georisques.gouv.fr (API ouverte) — TRI/zones inondables, zones argiles, plan prévention (PPRI/IFOP), débroussaillage
+- **Usage :** grille « risques faibles » 0–100 (30 % du score).
+
+## REF-17 · Climat & hygrométrie (Météo-France)
+- **Source :** Météo-France ouvertes — données climatologiques de base (RR, TN, TX, HU), normales 1991–2020 ; assoc stations→commune
+- **Usage :** grille « climat doux/humidité » 0–100 (20 % du score).
+
+## REF-18 · Végétation & biodiversité
+- **Sources :** CES-Bio/Theia (occupation du sol), RPG — Registre parcellaire graphique (cultures agricoles), ZNIEFF (INPN). 
+- **Usage :** part de surface en nature/agriculture + diversité des compositions (15 % du score).
