@@ -19,8 +19,9 @@ Produire un **score de prospect communal** : classer les communes françaises se
 | Démographique | Populations légales du recensement, évolution démographique | INSEE | à intégrer |
 | Démographique | Pyramide des âges, ménages, résidences principales vs secondaires | INSEE (BdTopo / infracommunal) | à intégrer |
 
-### Livrable déjà produit
+### Livrables
 
+- **Carte interactive** (`apps/web`) — choroplèthe des ~35 000 communes : score d'adéquation (pondérations ajustables en direct), orientation politique, filtres (recherche, département, orientation, segment, score minimum) et fiche commune (liste gagnante, maire, % voix, sièges, Wikipédia).
 - **`municipalites_gauche_2026.xlsx`** — 820 communes de 1 000 hab. et plus dont la liste gagnante porte une nuance de gauche / extrême gauche (ministère de l'Intérieur), avec tête de liste (maire), scores, sièges, tour décisif, lien Wikipédia, et feuille dédiée aux 33 communes de gauche radicale.
 - **`municipalites_gauche_2026_resume.csv`** — résumé CSV (séparateur `;`, UTF-8 BOM) des mêmes 820 municipalités.
 
@@ -50,21 +51,37 @@ Clé de jointure universelle : **Code INSEE** (tous les jeux de données ci-dess
 ## 4. Structure du dépôt
 
 ```
+├── apps/web/                       # application carte (Vite + React + Leaflet)
+│   ├── public/data/communes.geojson  # snapshot statique (score + électoral, ~35k communes)
+│   └── src/                        # Map.jsx (choroplèthe), App.jsx (filtres/score), Fiche.jsx
+├── scripts/
+│   ├── build_snapshot.py           # génère le snapshot (géométries + électoral + densité INSEE)
+│   └── data/communes_electorat.csv # socle électoral validé (3 282 communes ≥ 1 000 hab.)
+├── checks/                         # journalisation des vérifications de la to-do
+├── docs/
+│   ├── TODO.md, references.md      # données nécessaires et fiches de référence
+│   ├── mistral_workflow.md         # setup du workflow Mistral
+│   └── spec_v1.md                  # spécification du produit final
+├── vercel.json                     # build monorepo pour Vercel
+├── journal.md                      # log des modifications par commit
 ├── municipalites_gauche_2026.xlsx         # livrable principal (3 feuilles)
 ├── municipalites_gauche_2026_resume.csv   # résumé CSV des 820 municipalités
-├── docs/
-│   └── mistral_workflow.md                # setup du workflow Mistral
 └── README.md
 ```
 
-## 5. Setup Mistral
+## 5. Déploiement Vercel (aucune configuration requise)
 
-Voir **[docs/mistral_workflow.md](docs/mistral_workflow.md)** : pipeline d'ingestion → croisement → scoring → export, déployable comme workflow Mistral (déclencheurs manuel ou planifié), avec conventions de secrets et de connectors (GitHub, data.gouv via HTTP).
+1. Importer ce dépôt sur Vercel (framework « Other », le build est déjà décrit dans `vercel.json`) ;
+2. le build compile `apps/web/` (Vite) et la carte est servie en statique ;
+3. pour régénérer le snapshot après mise à jour des données : `python3 scripts/build_snapshot.py`, puis commit du `.geojson`.
 
-## 6. Démarrage rapide (local)
+## 6. Setup Mistral
+
+Voir **[docs/mistral_workflow.md](docs/mistral_workflow.md)** : pipeline d'ingestion → croisement → scoring → export, déployable comme workflow Mistral (déclencheurs manuel ou planifié), avec conventions de secrets et de connecteurs (GitHub, data.gouv via HTTP).
+
+## 7. Développement local
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install pandas openpyxl
-# les fichiers sources data.gouv (≈ 200 Mo) sont décrits dans docs/mistral_workflow.md#sources
+cd apps/web && npm install && npm run dev   # http://localhost:5173
+python3 scripts/build_snapshot.py           # régénère apps/web/public/data/communes.geojson
 ```
