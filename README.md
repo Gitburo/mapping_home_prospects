@@ -56,6 +56,11 @@ Clé de jointure universelle : **Code INSEE** (tous les jeux de données ci-dess
 │   │                                   stabilité, géorisques, climat, ZNIEFF — 29,2 Mo)
 │   └── src/                        # App.jsx (carte-nav + réglettes + recherche), Map.jsx
 │                                   #   (choroplèthe + tooltips), Fiche.jsx (panneau #local_dessus)
+├── apps/api/                      # backend FastAPI (scaffold Mistral Apps) : /api/health/*
+│                                   #   + service du SPA (apps/web/dist) à la racine
+├── mistral.json                   # manifeste de l'app Mistral (module api, route /, port 3000)
+├── deploy/docker/Dockerfile.api   # image de déploiement : build Vite (node:22) + runtime Python/uv
+├── packages/py/, tools/, nx.json  # tooling du scaffold Mistral (workspace uv, helpers)
 ├── scripts/
 │   ├── build_snapshot.py           # génère le snapshot (géométries + 4 couches fusionnées)
 │   ├── parse_mun2020.py            # municipales 2020 officielles → gagnant/commune (bug blocs corrigé)
@@ -90,6 +95,18 @@ Clé de jointure universelle : **Code INSEE** (tous les jeux de données ci-dess
    (fiche Géorisques par commune, Wikipédia, fiche climat weatheo, INPN, data.gouv),
    bulle au survol, recherche en bas de carte, et **réglettes** (pondérations du score
    + seuils de filtre) dans le panneau de gauche — aucun seuil figé dans le code.
+
+## 6. Déploiement Mistral Apps
+
+Le dépôt est prêt pour `mistral deploy` (CLI v0.18+, session authentifiée ou `MISTRAL_API_KEY`) :
+
+1. `mistral deploy --from-disk` depuis la racine du dépôt (premier déploiement :
+   `--organization <org>` requis) ;
+2. l'image `deploy/docker/Dockerfile.api` compile le frontend (stage `node:22`, `npm ci && npm run build`)
+   puis sert `apps/web/dist` (StaticFiles, `html=True`) à `/` — la carte entière, avec
+   `/data/communes.geojson`, est servie par l'app ; `/api/health/*` reste disponible ;
+3. le premier déploiement écrit un binding `deployment` dans `mistral.json` à committer ;
+4. suivi : `mistral apps list`, runs de déploiement et logs via le MCP Studio en cas d'échec.
 
 ## 6. Setup Mistral
 
