@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import Map from './Map.jsx'
+import Carte from './Map.jsx'
 import Panel from './Fiche.jsx'
 
 const NUANCE_LABEL = {
@@ -299,7 +299,7 @@ export default function App() {
       <div className="carte-zone">
         {geoLoading ? <div className="loading">Chargement des données des communes…</div> : null}
         <div className="mapwrap">
-          <Map
+          <Carte
             ref={mapApi}
             features={geoLoading ? [] : filtered}
             colorFn={colorFn}
@@ -313,7 +313,7 @@ export default function App() {
             reset={() => { setWeights(DEFAULT_W); setPrefs(DEFAULT_P) }}
             filters={filters} setFilters={setFilters}
             deps={deps}
-            gares={gares} gareByName={gareByName} trainReady={!!net}
+            gares={gares} gareByName={gareByName} trainReady={!!net} originName={originName}
           />
 
           {selected && (
@@ -388,7 +388,7 @@ function Reglette({ label, value, set, min, max, step = 1, format = (v) => v, ne
   )
 }
 
-function Reglettes({ weights, setWeights, prefs, setPrefs, reset, filters, setFilters, deps, gares, gareByName, trainReady }) {
+function Reglettes({ weights, setWeights, prefs, setPrefs, reset, filters, setFilters, deps, gares, gareByName, trainReady, originName }) {
   const [open, setOpen] = useState(true)
   const setP = (k) => (v) => setPrefs({ ...prefs, [k]: v })
   const setW = (k) => (v) => setWeights({ ...weights, [k]: v })
