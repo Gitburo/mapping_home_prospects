@@ -3,7 +3,7 @@ import L from 'leaflet'
 
 const PaneId = 'communes-pane'
 
-const Map = forwardRef(function Map({ features, colorFn, tooltipFn, onSelect }, ref) {
+const CommunesMap = forwardRef(function CommunesMap({ features, colorFn, tooltipFn, onSelect }, ref) {
   const el = useRef(null)
   const map = useRef(null)
   const layer = useRef(null)
@@ -70,4 +70,4 @@ const Map = forwardRef(function Map({ features, colorFn, tooltipFn, onSelect }, 
   return <div ref={el} className="map" />
 })
 
-export default Map
+export default CommunesMap

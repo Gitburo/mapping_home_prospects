@@ -16,7 +16,7 @@ Légende : ☐ à faire · ◐ en cours · ☑ fait et vérifié
 
 ## Courant géographique
 
-- [ ] **REF-06** — Admin Express (IGN) — contours des communes : densités, cartes, distances aux pôles.
+- [◐] **REF-06** — Admin Express (IGN) — contours des communes : géométries simplifiées intégrées au snapshot (choroplèthe ~35k communes) ; densités et distances aux pôles : restants.
 - [ ] **REF-07** — QPV (quartiers prioritaires) et ZRR — typologie socio-géographique.
 - [ ] **REF-08** — BPE (Base permanente des équipements) — services et équipements par commune.
 
@@ -28,15 +28,19 @@ Légende : ☐ à faire · ◐ en cours · ☑ fait et vérifié
 - [x] **REF-17** — Climat & hygrométrie — normales mensuelles et annuelles 1991-2020 vs 1961-1990 par commune (TDN/TX moyennes et précipitations, source weatheo/CODELIO dérivé Météo-France). Hygrométrie relative : non disponible dans le jeu, à reprendre (voir check-09).
 - [◐] **REF-18** — Végétation & biodiversité — ZNIEFF-1 (INPN/MNHN via WFS IGN) : présence/count par commune ✔ (cf. check-10) ; CES-Bio/OSO et RPG (parts de cultures) : restants, à intégrer en v2.
 
+## Courant mobilité (spec v1)
+
+- [x] **REF-21** — Horaires SNCF national (GTFS « Réseau SNCF TGV, Intercités et TER », transport.data.gouv.fr) — graphe ferroviaire (gares parentes, trains seuls) → temps de parcours embarqués + isochrones côté client. ☑ vérifié (Lyon 1:56, Lille 1:03, Rennes 1:25, Strasbourg 1:43)
+
 ## Courant économique
 
 - [ ] **REF-09** — FILosofi (INSEE) — revenu médian, taux de pauvreté par commune.
-- [ ] **REF-10** — DVF (DGFiP) — prix de vente, volumes de transactions via code INSEE.
+- [x] **REF-10** — DVF (DGFiP) — prix médian au m² par millésime annuel exploitable (≥ 5 ventes), volume de ventes, TCAM d'évolution (aucune médiane pluriannuelle : prix trop fluctuants). ☑ vérifié (Paris 10 286 €/m² 2025, Lyon 4 633, Bordeaux 4 694).
 - [ ] **REF-11** — Demande d'emploi / chômage local — dynamique de l'emploi.
 
 ## Courant démographique
 
-- [ ] **REF-12** — Populations légales du recensement — évolution de population.
+- [◐] **REF-12** — Populations légales du recensement — population + centre administratif intégrés via geo.api.gouv.fr (diffusion INSEE) ; évolution intercensitaire et pyramide : restants.
 - [ ] **REF-13** — Pyramide des âges et ménages — profils d'habitants.
 - [ ] **REF-14** — Parc de logement (RPLS / SIT@DEL2) — tension locative, part des propriétaires.
 

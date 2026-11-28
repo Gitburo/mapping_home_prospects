@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import Map from './Map.jsx'
+import Carte from './Map.jsx'
 import Panel from './Fiche.jsx'
 
 const NUANCE_LABEL = {
@@ -25,11 +25,12 @@ const BLOC_LABEL = {
   'extrême droite': 'Extrême droite', 'autre/div': 'Autre / non cadré',
 }
 
-const DEFAULT_W = { elect: 35, georisques: 30, climat: 20, vegetation: 15 }
+const DEFAULT_W = { elect: 25, stab: 10, georisques: 30, climat: 20, vegetation: 15 }
 
 const DEFAULT_P = {
-  minScore: 0, stabMin: 0, geoMin: 0, znReq: false,
+  minScore: 0, stabMin: 0, geoMin: 0, znReq: false, orientation: 'tous',
   tideal: 12, tAnnMin: -15, tAnnMax: 30, pAnnMin: 0, pAnnMax: 3000,
+  popMin: 0, popMax: 0, trainOrigin: '', trainMax: 0, pm2Max: 0,
 }
 
 const num = (v) => (v === '' || v == null ? null : Number(v))
@@ -50,13 +51,59 @@ function vegSub(p) {
   return null
 }
 
-function electSub(p) {
-  return p.score_elect == null ? null : Number(p.score_elect)
+function electSub(p, prefs) {
+  if (!prefs.orientation || prefs.orientation === 'tous') return null
+  if (p.orientation == null || p.orientation === '') return null
+  return p.orientation === prefs.orientation ? 100 : 0
+}
+
+function stabSub(p) {
+  const st = num(p.stab)
+  const n = num(p.stabn)
+  if (st == null || !n) return null
+  return (st / n) * 100
+}
+
+const ACCES_MIN = (km) => Math.round((60 * km * 1.3) / 50) + 10
+
+function dijkstra(net, sources) {
+  const adj = new Map()
+  for (const [a, b, w] of net.edges) {
+    if (!adj.has(a)) adj.set(a, [])
+    if (!adj.has(b)) adj.set(b, [])
+    adj.get(a).push([b, w])
+    adj.get(b).push([a, w])
+  }
+  const dist = new Map()
+  const pq = []
+  for (const s of sources) {
+    if (net.stations[s]) { dist.set(s, 0); pq.push([0, s]) }
+  }
+  pq.sort((x, y) => x[0] - y[0])
+  while (pq.length) {
+    const [d, u] = pq.shift()
+    if (d > (dist.get(u) ?? Infinity)) continue
+    for (const [v, w] of adj.get(u) || []) {
+      const nd = d + w
+      if (nd < (dist.get(v) ?? Infinity)) {
+        dist.set(v, nd)
+        pq.push([nd, v])
+        pq.sort((x, y) => x[0] - y[0])
+      }
+    }
+  }
+  return dist
+}
+
+function hms(min) {
+  const m = Math.round(min)
+  return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0')
 }
 
 function computeScore(p, weights, prefs) {
   const parts = [
-    [electSub(p), weights.elect],
+    [electSub(p, prefs), weights.elect],
+    [stabSub(p), weights.stab],
     [geoSub(p), weights.georisques],
     [climSub(p, prefs), weights.climat],
     [vegSub(p), weights.vegetation],
@@ -70,11 +117,12 @@ export default function App() {
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
   const [mode, setMode] = useState('orientation')
-  const [filters, setFilters] = useState({ q: '', dep: '', orientation: 'tous', segment: 'tous' })
+  const [filters, setFilters] = useState({ q: '', dep: '', segment: 'tous' })
   const [weights, setWeights] = useState(DEFAULT_W)
   const [prefs, setPrefs] = useState(DEFAULT_P)
   const [selected, setSelected] = useState(null)
   const [geoLoading, setGeoLoading] = useState(true)
+  const [net, setNet] = useState(null)
   const mapApi = useRef(null)
 
   useEffect(() => {
@@ -82,6 +130,10 @@ export default function App() {
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error('GeoJSON introuvable (' + r.status + ')'))))
       .then((d) => { setData(d); setGeoLoading(false) })
       .catch((e) => { setError(e.message); setGeoLoading(false) })
+    fetch('/data/reseau_train.json')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('Réseau train introuvable (' + r.status + ')'))))
+      .then(setNet)
+      .catch(() => setNet(null))
   }, [])
 
   const deps = useMemo(() => {
@@ -94,6 +146,34 @@ export default function App() {
     return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0]))
   }, [data])
 
+  const gares = useMemo(() => {
+    if (!net) return []
+    return Object.entries(net.stations)
+      .map(([id, [nom]]) => [id, nom])
+      .sort((a, b) => a[1].localeCompare(b[1]))
+  }, [net])
+
+  const gareByName = useMemo(() => {
+    const m = new Map()
+    for (const [id, nom] of gares) if (!m.has(nom)) m.set(nom, id)
+    return m
+  }, [gares])
+
+  const originName = prefs.trainOrigin && net ? net.stations[prefs.trainOrigin][0] : ''
+
+  const trainTimes = useMemo(() => {
+    if (!net || !prefs.trainOrigin || !net.stations[prefs.trainOrigin]) return null
+    return dijkstra(net, [prefs.trainOrigin])
+  }, [net, prefs.trainOrigin])
+
+  const trainTotal = useCallback((p) => {
+    if (!trainTimes) return null
+    const d = p.tgi ? trainTimes.get(p.tgi) : null
+    if (d == null) return null
+    const ak = num(p.tak)
+    return Math.round(d / 60) + (ak != null ? ACCES_MIN(ak) : 0)
+  }, [trainTimes])
+
   const filtered = useMemo(() => {
     if (!data) return []
     const f0 = filters
@@ -102,7 +182,7 @@ export default function App() {
       if (f0.q && !p.nom.toLowerCase().includes(f0.q.toLowerCase())) return false
       if (f0.dep && p.dep !== f0.dep) return false
       if (f0.segment !== 'tous' && p.segment !== f0.segment) return false
-      if (f0.orientation !== 'tous' && p.orientation !== f0.orientation) return false
+      if (prefs.orientation && prefs.orientation !== 'tous' && p.orientation !== prefs.orientation) return false
       const sc = computeScore(p, weights, prefs)
       if (prefs.minScore > 0 && (sc == null || sc < prefs.minScore)) return false
       const g = geoSub(p)
@@ -114,11 +194,27 @@ export default function App() {
       if (t != null && (t < prefs.tAnnMin || t > prefs.tAnnMax)) return false
       const pr = num(p.pann)
       if (pr != null && (pr < prefs.pAnnMin || pr > prefs.pAnnMax)) return false
+      const pop = num(p.pop)
+      if (prefs.popMin > 0 && (pop == null || pop < prefs.popMin)) return false
+      if (prefs.popMax > 0 && (pop == null || pop > prefs.popMax)) return false
+      if (prefs.pm2Max > 0) {
+        const dvp = num(p.dvp)
+        if (dvp == null || dvp > prefs.pm2Max) return false
+      }
+      if (prefs.trainMax > 0) {
+        const tt = trainTotal(p)
+        if (tt == null || tt > prefs.trainMax) return false
+      }
       return true
     })
-  }, [data, filters, weights, prefs])
+  }, [data, filters, weights, prefs, trainTotal])
 
   const colorFn = useCallback((p) => {
+    if (mode === 'train') {
+      const tt = trainTotal(p)
+      if (tt == null) return '#c8ccd0'
+      return `hsl(${150 - Math.min(1, tt / 300) * 150}, 55%, 48%)`
+    }
     if (mode === 'orientation') return ORIENT[p.orientation] || '#c8ccd0'
     if (mode === 'score') {
       const s = computeScore(p, weights, prefs)
@@ -142,7 +238,7 @@ export default function App() {
       return `hsl(${220 - x * 220}, 55%, 50%)`
     }
     return '#c8ccd0'
-  }, [mode, weights, prefs])
+  }, [mode, weights, prefs, trainTotal])
 
   const tooltipFn = useCallback((p) => {
     const l = []
@@ -150,11 +246,20 @@ export default function App() {
     if (p.orientation) l.push(NUANCE_LABEL[p.nuance] || p.nuance || '')
     const s = computeScore(p, weights, prefs)
     if (s != null) l.push('Score : ' + Math.round(s) + '/100')
+    if (p.pop) l.push('Population : ' + p.pop + ' hab.')
+    if (p.tgn) l.push('Gare : ' + p.tgn + (p.tpm ? ' — Paris ' + hms(Number(p.tpm)) : ''))
+    const tt = trainTotal(p)
+    if (tt != null) l.push('Train depuis ' + originName + ' : ' + hms(tt))
+    const dvp = num(p.dvp)
+    if (dvp != null) {
+      l.push('Prix médian : ' + dvp.toLocaleString('fr-FR') + ' €/m² (DVF ' + p.dvan + ')')
+      if (p.dve !== '' && p.dve != null) l.push('Évolution : ' + p.dve + ' %/an (' + p.dvper + ')')
+    }
     if (p.gsc !== '' && p.gsc != null) l.push('Géorisques : ' + p.gsc + '/100')
     if (p.tann != null && p.tann !== '') l.push('T° moy. annuelle : ' + p.tann + ' °C')
     if (p.zn === '1') l.push('ZNIEFF-1 présente')
     return l.join('<br/>')
-  }, [weights, prefs])
+  }, [weights, prefs, trainTotal, originName])
 
   const selectAndFly = useCallback((f) => {
     setSelected(f)
@@ -182,6 +287,7 @@ export default function App() {
     ['stabilite', 'Stabilité du vote'],
     ['georisques', 'Géorisques'],
     ['climat', 'Climat (T° moy.)'],
+    ['train', 'Accès train'],
   ]
 
   return (
@@ -203,7 +309,7 @@ export default function App() {
       <div className="carte-zone">
         {geoLoading ? <div className="loading">Chargement des données des communes…</div> : null}
         <div className="mapwrap">
-          <Map
+          <Carte
             ref={mapApi}
             features={geoLoading ? [] : filtered}
             colorFn={colorFn}
@@ -217,12 +323,14 @@ export default function App() {
             reset={() => { setWeights(DEFAULT_W); setPrefs(DEFAULT_P) }}
             filters={filters} setFilters={setFilters}
             deps={deps}
+            gares={gares} gareByName={gareByName} trainReady={!!net} originName={originName}
           />
 
           {selected && (
             <Panel
               p={selected.properties}
               score={computeScore(selected.properties, weights, prefs)}
+              train={trainTimes ? { origin: originName, total: trainTotal(selected.properties) } : null}
               nuanceLabel={(n) => NUANCE_LABEL[n] || n}
               blocLabel={(b) => BLOC_LABEL[b] || b}
               onClose={() => setSelected(null)}
@@ -266,7 +374,9 @@ export default function App() {
         <a href="https://weatheo.com/" target="_blank" rel="noreferrer">weatheo / CODELIO</a>{' '}
         (dérivé Météo-France) · ZNIEFF de type 1{' '}
         <a href="https://inpn.mnhn.fr/zone/znieff" target="_blank" rel="noreferrer">INPN / MNHN</a>{' '}
-        (WFS IGN). Licence Libre — réutilisation aux conditions des sources.
+        (WFS IGN) · horaires{' '}
+        <a href="https://transport.data.gouv.fr/datasets/horaires-sncf" target="_blank" rel="noreferrer">SNCF Voyageurs</a>{' '}
+        (GTFS, transport.data.gouv). Licence Libre — réutilisation aux conditions des sources.
       </footer>
     </div>
   )
@@ -288,7 +398,7 @@ function Reglette({ label, value, set, min, max, step = 1, format = (v) => v, ne
   )
 }
 
-function Reglettes({ weights, setWeights, prefs, setPrefs, reset, filters, setFilters, deps }) {
+function Reglettes({ weights, setWeights, prefs, setPrefs, reset, filters, setFilters, deps, gares, gareByName, trainReady, originName }) {
   const [open, setOpen] = useState(true)
   const setP = (k) => (v) => setPrefs({ ...prefs, [k]: v })
   const setW = (k) => (v) => setWeights({ ...weights, [k]: v })
@@ -304,7 +414,8 @@ function Reglettes({ weights, setWeights, prefs, setPrefs, reset, filters, setFi
           </div>
 
           <h4 className="local_soustitre">Pondération du score (somme {totW})</h4>
-          <Reglette label="Vote municipal (gauche / stabilité)" value={weights.elect} set={setW('elect')} min={0} max={50} />
+          <Reglette label="Orientation de vote (bloc choisi)" value={weights.elect} set={setW('elect')} min={0} max={50} />
+          <Reglette label="Stabilité politique" value={weights.stab} set={setW('stab')} min={0} max={50} />
           <Reglette label="Géorisques faibles" value={weights.georisques} set={setW('georisques')} min={0} max={50} />
           <Reglette label="Climat & hygrométrie" value={weights.climat} set={setW('climat')} min={0} max={50} />
           <Reglette label="Végétation & biodiversité" value={weights.vegetation} set={setW('vegetation')} min={0} max={50} />
@@ -317,10 +428,16 @@ function Reglettes({ weights, setWeights, prefs, setPrefs, reset, filters, setFi
             label="Stabilité minimale (scrutins concordants, 0 = pas de filtre)"
             value={prefs.stabMin} set={setP('stabMin')} min={0} max={4}
           />
-          <label className="inline">
-            <input type="checkbox" checked={filters.orientation === 'gauche'}
-              onChange={(e) => setFilters({ ...filters, orientation: e.target.checked ? 'gauche' : 'tous' })} />
-            {' '}N’afficher que les communes de gauche
+          <label className="block small">
+            Orientation politique recherchée
+            <select value={prefs.orientation}
+              onChange={(e) => setPrefs({ ...prefs, orientation: e.target.value })}>
+              <option value="tous">Toutes orientations (score électoral désactivé)</option>
+              <option value="gauche">Gauche</option>
+              <option value="droite/centre">Droite / centre</option>
+              <option value="extrême droite">Extrême droite</option>
+              <option value="autre/div">Autre / non cadré</option>
+            </select>
           </label>
 
           <h4 className="local_soustitre">Filtres — géorisques</h4>
@@ -359,6 +476,53 @@ function Reglettes({ weights, setWeights, prefs, setPrefs, reset, filters, setFi
           </label>
 
           <button type="button" className="reinit" onClick={reset}>Réinitialiser les réglettes</button>
+
+          <h4 className="local_soustitre">Filtres — démographie</h4>
+          <Reglette
+            label="Population minimale (0 = pas de filtre)"
+            value={prefs.popMin} set={setP('popMin')} min={0} max={20000} step={500}
+            format={(v) => (v ? v.toLocaleString('fr-FR') + ' hab.' : 'pas de filtre')}
+          />
+          <Reglette
+            label="Population maximale (0 = pas de filtre)"
+            value={prefs.popMax} set={setP('popMax')} min={0} max={50000} step={500}
+            format={(v) => (v ? v.toLocaleString('fr-FR') + ' hab.' : 'pas de filtre')}
+          />
+
+          <h4 className="local_soustitre">Marché immobilier (DVF)</h4>
+          <Reglette
+            label="Prix médian maximum au m² (dernier millésime exploitable, 0 = pas de filtre)"
+            value={prefs.pm2Max} set={setP('pm2Max')} min={0} max={8000} step={250}
+            format={(v) => (v ? v.toLocaleString('fr-FR') + ' €/m²' : 'pas de filtre')}
+          />
+
+          <h4 className="local_soustitre">Accès train (isochrone)</h4>
+          {trainReady ? (
+            <>
+              <label className="block small">
+                Point de départ
+                <input
+                  list="gares-list"
+                  placeholder="ex. : Paris Gare de Lyon, Bordeaux Saint-Jean…"
+                  value={originName}
+                  onChange={(e) => {
+                    const id = gareByName.get(e.target.value) || ''
+                    setPrefs({ ...prefs, trainOrigin: id })
+                  }}
+                />
+                <datalist id="gares-list">
+                  {gares.map(([id, nom]) => <option key={id} value={nom} />)}
+                </datalist>
+              </label>
+              <Reglette
+                label="Temps de train maximum porte-à-porte (0 = pas de filtre)"
+                value={prefs.trainMax} set={setP('trainMax')} min={0} max={480} step={10}
+                format={(v) => (v ? hms(v) : 'pas de filtre')}
+              />
+            </>
+          ) : (
+            <p className="muted small">Réseau train non disponible (regénérable via scripts/build_train.py).</p>
+          )}
 
           <h4 className="local_soustitre">Filtres géographiques</h4>
           <label className="block small">
