@@ -67,6 +67,12 @@ LAYER_MAP = {
     'communes_population.csv': {
         'population': 'pop', 'lat': 'lat', 'lon': 'lon',
     },
+    'communes_dvf.csv': {
+        'dvf_n': 'dvn', 'dvf_an': 'dvan', 'dvf_pm2': 'dvp',
+        'dvf_pm2_maison': 'dvpm', 'dvf_pm2_appt': 'dvpa',
+        'dvf_an_deb': 'dvad', 'dvf_pm2_deb': 'dvpd',
+        'dvf_evol': 'dve', 'dvf_periode': 'dvper',
+    },
 }
 
 
