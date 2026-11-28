@@ -7,7 +7,7 @@ l'application.
 | Fichier | Vue |
 |---|---|
 | `orientation-municipale.png` | Mode « Orientation municipale » (défaut) |
-| `score-adequation.png` | Mode « Score d'adéquation » |
+| `score-adequation.png` | Mode « Score d'adéquation » (réglettes Orientation de vote / Stabilité politique dissociées, sélecteur « Orientation politique recherchée ») |
 | `stabilite-du-vote.png` | Mode « Stabilité du vote » |
 | `georisques.png` | Mode « Géorisques » |
 | `climat-temperature.png` | Mode « Climat (T° moy.) » |
