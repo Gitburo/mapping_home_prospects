@@ -6,6 +6,7 @@ est finalisée au commit suivant (hash certain, pas de placeholder).
 
 | Hash | Date | Objet | Fichiers |
 |---|---|---|---|
+| `c44edbb` | 2026-11-28 | Docs : statuts cohérents (Admin Express et populations légales intégrés), arborescence complète, journal (entrées 1d0591e/bd1073a) ; captures PNG de contrôle des vues dans apps/screenshots + README de regeneration | `README.md`, `docs/TODO.md`, `docs/references.md`, `journal.md`, `apps/screenshots/` |
 | `bd1073a` | 2026-11-28 | Test UI : snapshot_ui.py — captures PNG headless des vues (modes de couleurs, isochrone train, filtre prix DVF, fiche commune) ; docs README, journal (entrées 2e92858/f5260df) | `scripts/snapshot_ui.py`, `README.md`, `journal.md` |
 | `1d0591e` | 2026-11-28 | Correctifs crash au chargement : le `Map` natif JS masqué par le composant Leaflet (Map.jsx renommé CommunesMap, import App.jsx renommé Carte — 4× `new Map()` dans dijkstra/gareByName) + prop originName manquante dans Reglettes ; vérifié en rendu réel (Chromium headless) | `apps/web/src/App.jsx`, `apps/web/src/Map.jsx` |
 | `f5260df` | 2026-11-28 | Carte : marché immobilier DVF — filtre prix médian max, prix + évolution (TCAM) au survol et en fiche ; docs REF-10, journal (entrées 1ff1ae9/bad8748) | `apps/web/src/App.jsx`, `apps/web/src/Fiche.jsx`, `docs/TODO.md`, `docs/references.md`, `README.md`, `journal.md` |

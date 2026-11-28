@@ -11,13 +11,15 @@ d'information détaillée (faits, sans pondération).
 
 | # | Critère | Poids v1 | Fondement |
 |---|---|---|---|
-| 1 | **Orientation vote à gauche** | 35 % | municipales 2026 (820 communes connues) |
+| 1a | **Orientation de vote** (bloc choisi par l’utilisateur·rice) | 25 % | municipales 2026 (3 282 communes connues) — généraliste : gauche, droite/centre, extrême droite, autre |
+| 1b | **Stabilité politique** (concordance des scrutins) | 10 % | municipales 2020 + prés. 2022 + lég. 2022/2024 |
 | 2 | **Géorisques faibles** | 30 % | Géorisques (BRGM) : inondation, sécheresse/retrait-gonflement, feu de forêt, submersion |
 | 3 | **Climat & hygrométrie** | 20 % | Météo-France : pluviométrie, températures, humidité relative |
 | 4 | **Végétation & biodiversité** | 15 % | Occupation du sol (CES-Bio/OSO), RPG (types agricoles), ZNIEFF/INPN |
 
 Conventions :
-- communes **< 1 000 hab.** (pas de nuance électorale) : critère 1 marqué « inconnu », son poids est redistribué sur les 3 autres ;
+- **orientation de vote généraliste** : l’utilisateur·rice choisit son bloc (tous / gauche / droite-centre / extrême droite / autre) dans les réglettes ; l’adéquation vaut 100 si le bloc municipal correspond au bloc choisi, 0 sinon, et le critère est désactivé si « tous » ;
+- communes **< 1 000 hab.** (pas de nuance électorale) : critères 1a/1b marqués « inconnus », leur poids est redistribué sur les autres ;
 - le score est présenté 0–100 + classement national.
 
 ## 3. Fiche commune (compléments, sans pondération)

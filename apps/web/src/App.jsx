@@ -25,10 +25,10 @@ const BLOC_LABEL = {
   'extrême droite': 'Extrême droite', 'autre/div': 'Autre / non cadré',
 }
 
-const DEFAULT_W = { elect: 35, georisques: 30, climat: 20, vegetation: 15 }
+const DEFAULT_W = { elect: 25, stab: 10, georisques: 30, climat: 20, vegetation: 15 }
 
 const DEFAULT_P = {
-  minScore: 0, stabMin: 0, geoMin: 0, znReq: false,
+  minScore: 0, stabMin: 0, geoMin: 0, znReq: false, orientation: 'tous',
   tideal: 12, tAnnMin: -15, tAnnMax: 30, pAnnMin: 0, pAnnMax: 3000,
   popMin: 0, popMax: 0, trainOrigin: '', trainMax: 0, pm2Max: 0,
 }
@@ -51,8 +51,17 @@ function vegSub(p) {
   return null
 }
 
-function electSub(p) {
-  return p.score_elect == null ? null : Number(p.score_elect)
+function electSub(p, prefs) {
+  if (!prefs.orientation || prefs.orientation === 'tous') return null
+  if (p.orientation == null || p.orientation === '') return null
+  return p.orientation === prefs.orientation ? 100 : 0
+}
+
+function stabSub(p) {
+  const st = num(p.stab)
+  const n = num(p.stabn)
+  if (st == null || !n) return null
+  return (st / n) * 100
 }
 
 const ACCES_MIN = (km) => Math.round((60 * km * 1.3) / 50) + 10
@@ -93,7 +102,8 @@ function hms(min) {
 
 function computeScore(p, weights, prefs) {
   const parts = [
-    [electSub(p), weights.elect],
+    [electSub(p, prefs), weights.elect],
+    [stabSub(p), weights.stab],
     [geoSub(p), weights.georisques],
     [climSub(p, prefs), weights.climat],
     [vegSub(p), weights.vegetation],
@@ -107,7 +117,7 @@ export default function App() {
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
   const [mode, setMode] = useState('orientation')
-  const [filters, setFilters] = useState({ q: '', dep: '', orientation: 'tous', segment: 'tous' })
+  const [filters, setFilters] = useState({ q: '', dep: '', segment: 'tous' })
   const [weights, setWeights] = useState(DEFAULT_W)
   const [prefs, setPrefs] = useState(DEFAULT_P)
   const [selected, setSelected] = useState(null)
@@ -172,7 +182,7 @@ export default function App() {
       if (f0.q && !p.nom.toLowerCase().includes(f0.q.toLowerCase())) return false
       if (f0.dep && p.dep !== f0.dep) return false
       if (f0.segment !== 'tous' && p.segment !== f0.segment) return false
-      if (f0.orientation !== 'tous' && p.orientation !== f0.orientation) return false
+      if (prefs.orientation && prefs.orientation !== 'tous' && p.orientation !== prefs.orientation) return false
       const sc = computeScore(p, weights, prefs)
       if (prefs.minScore > 0 && (sc == null || sc < prefs.minScore)) return false
       const g = geoSub(p)
@@ -404,7 +414,8 @@ function Reglettes({ weights, setWeights, prefs, setPrefs, reset, filters, setFi
           </div>
 
           <h4 className="local_soustitre">Pondération du score (somme {totW})</h4>
-          <Reglette label="Vote municipal (gauche / stabilité)" value={weights.elect} set={setW('elect')} min={0} max={50} />
+          <Reglette label="Orientation de vote (bloc choisi)" value={weights.elect} set={setW('elect')} min={0} max={50} />
+          <Reglette label="Stabilité politique" value={weights.stab} set={setW('stab')} min={0} max={50} />
           <Reglette label="Géorisques faibles" value={weights.georisques} set={setW('georisques')} min={0} max={50} />
           <Reglette label="Climat & hygrométrie" value={weights.climat} set={setW('climat')} min={0} max={50} />
           <Reglette label="Végétation & biodiversité" value={weights.vegetation} set={setW('vegetation')} min={0} max={50} />
@@ -417,10 +428,16 @@ function Reglettes({ weights, setWeights, prefs, setPrefs, reset, filters, setFi
             label="Stabilité minimale (scrutins concordants, 0 = pas de filtre)"
             value={prefs.stabMin} set={setP('stabMin')} min={0} max={4}
           />
-          <label className="inline">
-            <input type="checkbox" checked={filters.orientation === 'gauche'}
-              onChange={(e) => setFilters({ ...filters, orientation: e.target.checked ? 'gauche' : 'tous' })} />
-            {' '}N’afficher que les communes de gauche
+          <label className="block small">
+            Orientation politique recherchée
+            <select value={prefs.orientation}
+              onChange={(e) => setPrefs({ ...prefs, orientation: e.target.value })}>
+              <option value="tous">Toutes orientations (score électoral désactivé)</option>
+              <option value="gauche">Gauche</option>
+              <option value="droite/centre">Droite / centre</option>
+              <option value="extrême droite">Extrême droite</option>
+              <option value="autre/div">Autre / non cadré</option>
+            </select>
           </label>
 
           <h4 className="local_soustitre">Filtres — géorisques</h4>

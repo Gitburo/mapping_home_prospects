@@ -21,7 +21,7 @@ Produire un **score de prospect communal** : classer les communes françaises se
 
 ### Livrables
 
-- **Carte interactive** (`apps/web`) — choroplèthe des ~35 000 communes : score d'adéquation (pondérations ajustables en direct), orientation politique, filtres (recherche, département, orientation, segment, score minimum) et fiche commune (liste gagnante, maire, % voix, sièges, Wikipédia).
+- **Carte interactive** (`apps/web`) — choroplèthe des ~35 000 communes : score d'adéquation (pondérations ajustables en direct, application généraliste : l'utilisateur·rice choisit son bloc politique — gauche, droite/centre, extrême droite, autre — dans les réglettes), orientation politique, filtres (recherche, département, orientation, segment, score minimum) et fiche commune (liste gagnante, maire, % voix, sièges, Wikipédia).
 - **`municipalites_gauche_2026.xlsx`** — 820 communes de 1 000 hab. et plus dont la liste gagnante porte une nuance de gauche / extrême gauche (ministère de l'Intérieur), avec tête de liste (maire), scores, sièges, tour décisif, lien Wikipédia, et feuille dédiée aux 33 communes de gauche radicale.
 - **`municipalites_gauche_2026_resume.csv`** — résumé CSV (séparateur `;`, UTF-8 BOM) des mêmes 820 municipalités.
 
@@ -106,6 +106,10 @@ Clé de jointure universelle : **Code INSEE** (tous les jeux de données ci-dess
    (fiche Géorisques par commune, Wikipédia, fiche climat weatheo, INPN, data.gouv),
    bulle au survol, recherche en bas de carte, et **réglettes** (pondérations du score
    + seuils de filtre) dans le panneau de gauche — aucun seuil figé dans le code.
+   Orientation de vote et stabilité sont **dissociées** : deux réglettes de pondération
+   distinctes, et un sélecteur « Orientation politique recherchée » (tous / gauche /
+   droite-centre / extrême droite / autre) filtre la carte selon le bloc choisi —
+   l'application est généraliste, utilisable depuis la gauche comme depuis la droite.
    Mode « Accès train » : choisir une gare de départ (TGV/Intercités/TER, GTFS SNCF) et
    un temps maximum porte-à-porte → isochrone : les communes hors périmètre sont filtrées,
    le temps de trajet départ → commune s'affiche au survol et dans la fiche. Filtres
