@@ -28,6 +28,10 @@ Légende : ☐ à faire · ◐ en cours · ☑ fait et vérifié
 - [x] **REF-17** — Climat & hygrométrie — normales mensuelles et annuelles 1991-2020 vs 1961-1990 par commune (TDN/TX moyennes et précipitations, source weatheo/CODELIO dérivé Météo-France). Hygrométrie relative : non disponible dans le jeu, à reprendre (voir check-09).
 - [◐] **REF-18** — Végétation & biodiversité — ZNIEFF-1 (INPN/MNHN via WFS IGN) : présence/count par commune ✔ (cf. check-10) ; CES-Bio/OSO et RPG (parts de cultures) : restants, à intégrer en v2.
 
+## Courant mobilité (spec v1)
+
+- [x] **REF-21** — Horaires SNCF national (GTFS « Réseau SNCF TGV, Intercités et TER », transport.data.gouv.fr) — graphe ferroviaire (gares parentes, trains seuls) → temps de parcours embarqués + isochrones côté client. ☑ vérifié (Lyon 1:56, Lille 1:03, Rennes 1:25, Strasbourg 1:43)
+
 ## Courant économique
 
 - [ ] **REF-09** — FILosofi (INSEE) — revenu médian, taux de pauvreté par commune.
@@ -36,7 +40,7 @@ Légende : ☐ à faire · ◐ en cours · ☑ fait et vérifié
 
 ## Courant démographique
 
-- [ ] **REF-12** — Populations légales du recensement — évolution de population.
+- [◐] **REF-12** — Populations légales du recensement — population + centre administratif intégrés via geo.api.gouv.fr (diffusion INSEE) ; évolution intercensitaire et pyramide : restants.
 - [ ] **REF-13** — Pyramide des âges et ménages — profils d'habitants.
 - [ ] **REF-14** — Parc de logement (RPLS / SIT@DEL2) — tension locative, part des propriétaires.
 

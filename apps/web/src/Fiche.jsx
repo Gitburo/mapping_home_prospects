@@ -13,7 +13,12 @@ function L({ href, children }) {
   return <li><a href={href} target="_blank" rel="noreferrer">{children}</a></li>
 }
 
-export default function Panel({ p, score, nuanceLabel, blocLabel, onClose }) {
+function hms(min) {
+  const m = Math.round(min)
+  return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0')
+}
+
+export default function Panel({ p, score, train, nuanceLabel, blocLabel, onClose }) {
   const [open, setOpen] = useState(true)
   const [side, setSide] = useState('droite')
   if (!open) {
@@ -44,6 +49,7 @@ export default function Panel({ p, score, nuanceLabel, blocLabel, onClose }) {
         <h4>{p.nom}</h4>
         <p className="muted small">
           {p.dep} — {p.deplab} · INSEE {p.insee}
+          {p.pop ? ` · ${Number(p.pop).toLocaleString('fr-FR')} hab.` : ''}
           {p.segment ? ` · secteur ${p.segment}` : ''}
         </p>
         <div className="scorebox">
@@ -104,6 +110,21 @@ export default function Panel({ p, score, nuanceLabel, blocLabel, onClose }) {
       ) : (
         <p className="muted small">Stabilité non calculée pour cette commune.</p>
       )}
+
+      <h4 className="local_soustitre">Accès train</h4>
+      <table className="elec-res">
+        <tbody>
+          <tr><th>Gare de proximité</th><td>{p.tgn || <i className="muted">n/d</i>}</td></tr>
+          <tr><th>Accès à la gare</th><td className="tc_nombre">{p.tak ? p.tak + ' km' : 'n/d'}</td></tr>
+          <tr><th>Temps de train depuis Paris</th><td className="tc_nombre">{p.tpm ? hms(Number(p.tpm)) : 'n/d'}</td></tr>
+          {train && (
+            <tr>
+              <th>Temps depuis {train.origin}</th>
+              <td className="tc_nombre">{train.total != null ? hms(train.total) : <i className="muted">hors réseau</i>}</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
 
       <h4 className="local_soustitre">Géorisques</h4>
       <table className="elec-res">

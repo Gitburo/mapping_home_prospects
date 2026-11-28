@@ -30,6 +30,7 @@ const DEFAULT_W = { elect: 35, georisques: 30, climat: 20, vegetation: 15 }
 const DEFAULT_P = {
   minScore: 0, stabMin: 0, geoMin: 0, znReq: false,
   tideal: 12, tAnnMin: -15, tAnnMax: 30, pAnnMin: 0, pAnnMax: 3000,
+  popMin: 0, popMax: 0, trainOrigin: '', trainMax: 0,
 }
 
 const num = (v) => (v === '' || v == null ? null : Number(v))
@@ -54,6 +55,42 @@ function electSub(p) {
   return p.score_elect == null ? null : Number(p.score_elect)
 }
 
+const ACCES_MIN = (km) => Math.round((60 * km * 1.3) / 50) + 10
+
+function dijkstra(net, sources) {
+  const adj = new Map()
+  for (const [a, b, w] of net.edges) {
+    if (!adj.has(a)) adj.set(a, [])
+    if (!adj.has(b)) adj.set(b, [])
+    adj.get(a).push([b, w])
+    adj.get(b).push([a, w])
+  }
+  const dist = new Map()
+  const pq = []
+  for (const s of sources) {
+    if (net.stations[s]) { dist.set(s, 0); pq.push([0, s]) }
+  }
+  pq.sort((x, y) => x[0] - y[0])
+  while (pq.length) {
+    const [d, u] = pq.shift()
+    if (d > (dist.get(u) ?? Infinity)) continue
+    for (const [v, w] of adj.get(u) || []) {
+      const nd = d + w
+      if (nd < (dist.get(v) ?? Infinity)) {
+        dist.set(v, nd)
+        pq.push([nd, v])
+        pq.sort((x, y) => x[0] - y[0])
+      }
+    }
+  }
+  return dist
+}
+
+function hms(min) {
+  const m = Math.round(min)
+  return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0')
+}
+
 function computeScore(p, weights, prefs) {
   const parts = [
     [electSub(p), weights.elect],
@@ -75,6 +112,7 @@ export default function App() {
   const [prefs, setPrefs] = useState(DEFAULT_P)
   const [selected, setSelected] = useState(null)
   const [geoLoading, setGeoLoading] = useState(true)
+  const [net, setNet] = useState(null)
   const mapApi = useRef(null)
 
   useEffect(() => {
@@ -82,6 +120,10 @@ export default function App() {
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error('GeoJSON introuvable (' + r.status + ')'))))
       .then((d) => { setData(d); setGeoLoading(false) })
       .catch((e) => { setError(e.message); setGeoLoading(false) })
+    fetch('/data/reseau_train.json')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('Réseau train introuvable (' + r.status + ')'))))
+      .then(setNet)
+      .catch(() => setNet(null))
   }, [])
 
   const deps = useMemo(() => {
@@ -93,6 +135,34 @@ export default function App() {
     }
     return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0]))
   }, [data])
+
+  const gares = useMemo(() => {
+    if (!net) return []
+    return Object.entries(net.stations)
+      .map(([id, [nom]]) => [id, nom])
+      .sort((a, b) => a[1].localeCompare(b[1]))
+  }, [net])
+
+  const gareByName = useMemo(() => {
+    const m = new Map()
+    for (const [id, nom] of gares) if (!m.has(nom)) m.set(nom, id)
+    return m
+  }, [gares])
+
+  const originName = prefs.trainOrigin && net ? net.stations[prefs.trainOrigin][0] : ''
+
+  const trainTimes = useMemo(() => {
+    if (!net || !prefs.trainOrigin || !net.stations[prefs.trainOrigin]) return null
+    return dijkstra(net, [prefs.trainOrigin])
+  }, [net, prefs.trainOrigin])
+
+  const trainTotal = useCallback((p) => {
+    if (!trainTimes) return null
+    const d = p.tgi ? trainTimes.get(p.tgi) : null
+    if (d == null) return null
+    const ak = num(p.tak)
+    return Math.round(d / 60) + (ak != null ? ACCES_MIN(ak) : 0)
+  }, [trainTimes])
 
   const filtered = useMemo(() => {
     if (!data) return []
@@ -114,11 +184,23 @@ export default function App() {
       if (t != null && (t < prefs.tAnnMin || t > prefs.tAnnMax)) return false
       const pr = num(p.pann)
       if (pr != null && (pr < prefs.pAnnMin || pr > prefs.pAnnMax)) return false
+      const pop = num(p.pop)
+      if (prefs.popMin > 0 && (pop == null || pop < prefs.popMin)) return false
+      if (prefs.popMax > 0 && (pop == null || pop > prefs.popMax)) return false
+      if (prefs.trainMax > 0) {
+        const tt = trainTotal(p)
+        if (tt == null || tt > prefs.trainMax) return false
+      }
       return true
     })
-  }, [data, filters, weights, prefs])
+  }, [data, filters, weights, prefs, trainTotal])
 
   const colorFn = useCallback((p) => {
+    if (mode === 'train') {
+      const tt = trainTotal(p)
+      if (tt == null) return '#c8ccd0'
+      return `hsl(${150 - Math.min(1, tt / 300) * 150}, 55%, 48%)`
+    }
     if (mode === 'orientation') return ORIENT[p.orientation] || '#c8ccd0'
     if (mode === 'score') {
       const s = computeScore(p, weights, prefs)
@@ -142,7 +224,7 @@ export default function App() {
       return `hsl(${220 - x * 220}, 55%, 50%)`
     }
     return '#c8ccd0'
-  }, [mode, weights, prefs])
+  }, [mode, weights, prefs, trainTotal])
 
   const tooltipFn = useCallback((p) => {
     const l = []
@@ -150,11 +232,15 @@ export default function App() {
     if (p.orientation) l.push(NUANCE_LABEL[p.nuance] || p.nuance || '')
     const s = computeScore(p, weights, prefs)
     if (s != null) l.push('Score : ' + Math.round(s) + '/100')
+    if (p.pop) l.push('Population : ' + p.pop + ' hab.')
+    if (p.tgn) l.push('Gare : ' + p.tgn + (p.tpm ? ' — Paris ' + hms(Number(p.tpm)) : ''))
+    const tt = trainTotal(p)
+    if (tt != null) l.push('Train depuis ' + originName + ' : ' + hms(tt))
     if (p.gsc !== '' && p.gsc != null) l.push('Géorisques : ' + p.gsc + '/100')
     if (p.tann != null && p.tann !== '') l.push('T° moy. annuelle : ' + p.tann + ' °C')
     if (p.zn === '1') l.push('ZNIEFF-1 présente')
     return l.join('<br/>')
-  }, [weights, prefs])
+  }, [weights, prefs, trainTotal, originName])
 
   const selectAndFly = useCallback((f) => {
     setSelected(f)
@@ -182,6 +268,7 @@ export default function App() {
     ['stabilite', 'Stabilité du vote'],
     ['georisques', 'Géorisques'],
     ['climat', 'Climat (T° moy.)'],
+    ['train', 'Accès train'],
   ]
 
   return (
@@ -217,12 +304,14 @@ export default function App() {
             reset={() => { setWeights(DEFAULT_W); setPrefs(DEFAULT_P) }}
             filters={filters} setFilters={setFilters}
             deps={deps}
+            gares={gares} gareByName={gareByName} trainReady={!!net}
           />
 
           {selected && (
             <Panel
               p={selected.properties}
               score={computeScore(selected.properties, weights, prefs)}
+              train={trainTimes ? { origin: originName, total: trainTotal(selected.properties) } : null}
               nuanceLabel={(n) => NUANCE_LABEL[n] || n}
               blocLabel={(b) => BLOC_LABEL[b] || b}
               onClose={() => setSelected(null)}
@@ -266,7 +355,9 @@ export default function App() {
         <a href="https://weatheo.com/" target="_blank" rel="noreferrer">weatheo / CODELIO</a>{' '}
         (dérivé Météo-France) · ZNIEFF de type 1{' '}
         <a href="https://inpn.mnhn.fr/zone/znieff" target="_blank" rel="noreferrer">INPN / MNHN</a>{' '}
-        (WFS IGN). Licence Libre — réutilisation aux conditions des sources.
+        (WFS IGN) · horaires{' '}
+        <a href="https://transport.data.gouv.fr/datasets/horaires-sncf" target="_blank" rel="noreferrer">SNCF Voyageurs</a>{' '}
+        (GTFS, transport.data.gouv). Licence Libre — réutilisation aux conditions des sources.
       </footer>
     </div>
   )
@@ -288,7 +379,7 @@ function Reglette({ label, value, set, min, max, step = 1, format = (v) => v, ne
   )
 }
 
-function Reglettes({ weights, setWeights, prefs, setPrefs, reset, filters, setFilters, deps }) {
+function Reglettes({ weights, setWeights, prefs, setPrefs, reset, filters, setFilters, deps, gares, gareByName, trainReady }) {
   const [open, setOpen] = useState(true)
   const setP = (k) => (v) => setPrefs({ ...prefs, [k]: v })
   const setW = (k) => (v) => setWeights({ ...weights, [k]: v })
@@ -359,6 +450,46 @@ function Reglettes({ weights, setWeights, prefs, setPrefs, reset, filters, setFi
           </label>
 
           <button type="button" className="reinit" onClick={reset}>Réinitialiser les réglettes</button>
+
+          <h4 className="local_soustitre">Filtres — démographie</h4>
+          <Reglette
+            label="Population minimale (0 = pas de filtre)"
+            value={prefs.popMin} set={setP('popMin')} min={0} max={20000} step={500}
+            format={(v) => (v ? v.toLocaleString('fr-FR') + ' hab.' : 'pas de filtre')}
+          />
+          <Reglette
+            label="Population maximale (0 = pas de filtre)"
+            value={prefs.popMax} set={setP('popMax')} min={0} max={50000} step={500}
+            format={(v) => (v ? v.toLocaleString('fr-FR') + ' hab.' : 'pas de filtre')}
+          />
+
+          <h4 className="local_soustitre">Accès train (isochrone)</h4>
+          {trainReady ? (
+            <>
+              <label className="block small">
+                Point de départ
+                <input
+                  list="gares-list"
+                  placeholder="ex. : Paris Gare de Lyon, Bordeaux Saint-Jean…"
+                  value={originName}
+                  onChange={(e) => {
+                    const id = gareByName.get(e.target.value) || ''
+                    setPrefs({ ...prefs, trainOrigin: id })
+                  }}
+                />
+                <datalist id="gares-list">
+                  {gares.map(([id, nom]) => <option key={id} value={nom} />)}
+                </datalist>
+              </label>
+              <Reglette
+                label="Temps de train maximum porte-à-porte (0 = pas de filtre)"
+                value={prefs.trainMax} set={setP('trainMax')} min={0} max={480} step={10}
+                format={(v) => (v ? hms(v) : 'pas de filtre')}
+              />
+            </>
+          ) : (
+            <p className="muted small">Réseau train non disponible (regénérable via scripts/build_train.py).</p>
+          )}
 
           <h4 className="local_soustitre">Filtres géographiques</h4>
           <label className="block small">

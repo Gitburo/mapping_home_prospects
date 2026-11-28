@@ -56,9 +56,10 @@ Fiche de chaque donnée listée dans [`TODO.md`](TODO.md). Clé de jointure univ
 - **Source :** France Travail via data.gouv, INSEE (taux de chômage communal)
 - **Usage :** dynamique de l'emploi dans le scoring.
 
-## REF-12 · Populations légales du recensement
-- **Source :** INSEE (data.gouv), jeu `populations-legales`
-- **Usage :** population, évolution intercensitaire.
+## REF-12 · Populations légales du recensement — INTÉGRÉ (partiel)
+- **Source :** API geo.api.gouv.fr (diffusion INSEE) : population légale + centre administratif par commune, une requête pour toute la France ; réponse mise en cache (`scripts/.cache/communes_geoapi.json`)
+- **Champs conservés :** population, lat, lon (centre)
+- **Usage :** filtres démographiques (population min/max) de la carte ; évolution intercensitaire : restant (INSEE série intercensitaire).
 
 ## REF-13 · Pyramide des âges et ménages
 - **Source :** INSEE (recensement, IRIS communal)
@@ -88,6 +89,12 @@ Fiche de chaque donnée listée dans [`TODO.md`](TODO.md). Clé de jointure univ
 - **Source :** WFS https://data.geopf.fr/wfs/ows couche `patrinat_znieff1:znieff1` (proxy du shapefile INPN, 403 en sandbox)
 - **Piège :** ordre des axes BBOX = lat,lon (URN EPSG::4326) — pas lon,lat.
 - **Usage :** présence de ZNIEFF de type 1 (bbox de la commune, approximation géométrie simplifiée) → sous-score végétation + filtre « exiger ZNIEFF-1 ».
+
+## REF-21 · Horaires SNCF national (TGV, Intercités, TER) — INTÉGRÉ
+- **Source :** GTFS « Réseau SNCF TGV, Intercités et TER » (transport.data.gouv.fr, SNCF Voyageurs, licence ODbL) : https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip (~5,5 Mo compressé, ~85 Mo décompressé)
+- **Pièges :** dates AAAAMMJJ sans tirets (`calendar_dates.txt` seul, pas de calendar.txt) ; ne garder que `route_type=2` (les cars TER sont `route_type=3`) ; agréger les quais par `parent_station` avant de construire les arêtes (sinon une gare multi-quais n'est pas traversable) ; utiliser les lignes `location_type=1` pour le nommage des gares.
+- **Sorties :** `apps/web/public/data/reseau_train.json` (graphe ~0,6 Mo : stations, arêtes, gares parisiennes → Dijkstra + isochrones côté client, origine quelconque) et `scripts/data/communes_train.csv` (gare de proximité, temps depuis Paris, accès km).
+- **Limites :** temps embarqués uniquement (attente/correspondance non comptées) ; accès gare estimé à vol d'oiseau ×1,3 à 50 km/h + 10 min ; couverture francilienne partielle (toutes les stations RER/Transilien de proximité ne sont pas dans le GTFS national).
 
 ## REF-17 · Climat & hygrométrie (Météo-France)
 - **Source :** Météo-France ouvertes — données climatologiques de base (RR, TN, TX, HU), normales 1991–2020 ; assoc stations→commune

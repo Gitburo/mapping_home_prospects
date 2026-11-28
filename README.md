@@ -53,7 +53,9 @@ Clé de jointure universelle : **Code INSEE** (tous les jeux de données ci-dess
 ```
 ├── apps/web/                       # application carte (Vite + React + Leaflet), style Unistra
 │   ├── public/data/communes.geojson  # snapshot statique fusionné (~35k communes : électoral,
-│   │                                   stabilité, géorisques, climat, ZNIEFF — 29,2 Mo)
+│   │                                   stabilité, géorisques, climat, ZNIEFF, train, population)
+│   └── public/data/reseau_train.json # graphe ferroviaire national (~0,6 Mo : stations, arêtes)
+│                                       → isochrones & temps de trajet calculés côté client
 │   └── src/                        # App.jsx (carte-nav + réglettes + recherche), Map.jsx
 │                                   #   (choroplèthe + tooltips), Fiche.jsx (panneau #local_dessus)
 ├── apps/api/                      # backend FastAPI (scaffold Mistral Apps) : /api/health/*
@@ -68,8 +70,10 @@ Clé de jointure universelle : **Code INSEE** (tous les jeux de données ci-dess
 │   ├── build_climat.py             # climat par commune (weatheo/CODELIO, REF-19)
 │   ├── fetch_georisques.py         # API géorisques v1 + ClimaScore (REF-16, cache reprise)
 │   ├── build_znieff.py             # ZNIEFF-1 via WFS IGN/GeoPF (REF-18, cache reprise)
+│   ├── build_train.py              # GTFS SNCF national → graphe rail + gare de proximité (REF-21)
+│   ├── build_population.py         # populations légales + centre (geo.api.gouv.fr, REF-12)
 │   └── data/                       # CSV par couche (communes_electorat, stabilite, climat,
-│                                   #   georisques, znieff)
+│                                   #   georisques, znieff, train, population)
 ├── checks/                         # journalisation des vérifications de la to-do
 ├── docs/
 │   ├── TODO.md, references.md      # données nécessaires et fiches de référence
@@ -89,12 +93,17 @@ Clé de jointure universelle : **Code INSEE** (tous les jeux de données ci-dess
 3. pour régénérer le snapshot après mise à jour des données :
    `python3 scripts/parse_mun2020.py` → `build_stabilite.py` → `build_climat.py` →
    `fetch_georisques.py` (≈ 30 min, cache/reprise) → `build_znieff.py` (≈ 45 min, cache/reprise) →
-   `python3 scripts/build_snapshot.py`, puis commit du `.geojson`.
+   `build_train.py` (GTFS SNCF national, ≈ 2 min, cache) → `build_population.py` (geo.api.gouv.fr) →
+   `python3 scripts/build_snapshot.py`, puis commit du `.geojson` et de `reseau_train.json`.
 4. dans la carte : bandeau de navigation (modes de couleurs : orientation, score, stabilité,
    géorisques, climat), panneau flottant d'information au clic avec liens officiels
    (fiche Géorisques par commune, Wikipédia, fiche climat weatheo, INPN, data.gouv),
    bulle au survol, recherche en bas de carte, et **réglettes** (pondérations du score
    + seuils de filtre) dans le panneau de gauche — aucun seuil figé dans le code.
+   Mode « Accès train » : choisir une gare de départ (TGV/Intercités/TER, GTFS SNCF) et
+   un temps maximum porte-à-porte → isochrone : les communes hors périmètre sont filtrées,
+   le temps de trajet départ → commune s'affiche au survol et dans la fiche. Filtres
+démographiques (population min/max) disponibles dans les réglettes.
 
 ## 6. Déploiement Mistral Apps
 
