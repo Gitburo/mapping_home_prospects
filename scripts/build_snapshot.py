@@ -10,6 +10,8 @@ Couches optionnelles (échec toléré) :
   - scripts/data/communes_climat.csv      (weatheo/CODELIO : T et précipitations)
   - scripts/data/communes_georisques.csv  (API géorisques v1 + ClimaScore)
   - scripts/data/communes_znieff.csv      (WFS GeoPF, ZNIEFF de type 1)
+  - scripts/data/communes_train.csv       (GTFS SNCF : gare de proximité, temps Paris)
+  - scripts/data/communes_population.csv  (geo.api.gouv.fr : population, centre)
   - grille de densité INSEE -> segment urbain/périurbain/rural
 
 Usage :
@@ -57,6 +59,13 @@ LAYER_MAP = {
     },
     'communes_znieff.csv': {
         'znieff_n': 'znn', 'znieff_presence': 'zn',
+    },
+    'communes_train.csv': {
+        'gare_id': 'tgi', 'gare': 'tgn',
+        'train_paris_min': 'tpm', 'access_km': 'tak',
+    },
+    'communes_population.csv': {
+        'population': 'pop', 'lat': 'lat', 'lon': 'lon',
     },
 }
 
