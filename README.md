@@ -73,6 +73,7 @@ Clé de jointure universelle : **Code INSEE** (tous les jeux de données ci-dess
 │   ├── build_train.py              # GTFS SNCF national → graphe rail + gare de proximité (REF-21)
 │   ├── build_population.py         # populations légales + centre (geo.api.gouv.fr, REF-12)
 │   ├── fetch_dvf.py                # DVF DGFiP : prix médian annuel + TCAM (REF-10, cache reprise)
+│   ├── snapshot_ui.py              # captures PNG des vues de la carte (Playwright/Chromium)
 │   └── data/                       # CSV par couche (communes_electorat, stabilite, climat,
 │                                   #   georisques, znieff, train, population, dvf)
 ├── checks/                         # journalisation des vérifications de la to-do
@@ -110,6 +111,10 @@ disponibles dans les réglettes. La fiche commune affiche le prix médian au m²
 dernier millésime DVF exploitable (maisons/appartements) et son évolution moyenne
 annuelle (TCAM, ex. fenêtre 2021-2025) — pas de médiane pluriannuelle, les prix
 fluctuant trop sur l'ensemble de la période.
+5. contrôle visuel : `python3 scripts/snapshot_ui.py` génère des captures PNG de
+   chaque vue (modes de couleurs, isochrone train, réglettes DVF, fiche commune)
+   via Chromium headless (Playwright) ; voir l'en-tête du script pour les
+   pré-requis et les options.
 
 ## 6. Déploiement Mistral Apps
 
