@@ -35,7 +35,7 @@ Légende : ☐ à faire · ◐ en cours · ☑ fait et vérifié
 ## Courant économique
 
 - [ ] **REF-09** — FILosofi (INSEE) — revenu médian, taux de pauvreté par commune.
-- [ ] **REF-10** — DVF (DGFiP) — prix de vente, volumes de transactions via code INSEE.
+- [x] **REF-10** — DVF (DGFiP) — prix médian au m² par millésime annuel exploitable (≥ 5 ventes), volume de ventes, TCAM d'évolution (aucune médiane pluriannuelle : prix trop fluctuants). ☑ vérifié (Paris 10 286 €/m² 2025, Lyon 4 633, Bordeaux 4 694).
 - [ ] **REF-11** — Demande d'emploi / chômage local — dynamique de l'emploi.
 
 ## Courant démographique

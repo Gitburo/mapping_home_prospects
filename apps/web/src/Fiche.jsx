@@ -126,6 +126,35 @@ export default function Panel({ p, score, train, nuanceLabel, blocLabel, onClose
         </tbody>
       </table>
 
+      <h4 className="local_soustitre">Marché immobilier (DVF)</h4>
+      {p.dvp ? (
+        <table className="elec-res">
+          <tbody>
+            <tr>
+              <th>Prix médian au m² (DVF {p.dvan})</th>
+              <td className="tc_nombre">{Number(p.dvp).toLocaleString('fr-FR')} €/m²</td>
+            </tr>
+            {p.dvpm && <tr><th>Maisons</th><td className="tc_nombre">{Number(p.dvpm).toLocaleString('fr-FR')} €/m²</td></tr>}
+            {p.dvpa && <tr><th>Appartements</th><td className="tc_nombre">{Number(p.dvpa).toLocaleString('fr-FR')} €/m²</td></tr>}
+            <tr>
+              <th>Ventes (fenêtre {p.dvper || 'n/d'})</th>
+              <td className="tc_nombre">{p.dvn || 'n/d'}</td>
+            </tr>
+            {p.dve != null && p.dve !== '' && (
+              <tr>
+                <th>Évolution moyenne annuelle ({p.dvad} → {p.dvan})</th>
+                <td className="tc_nombre">{p.dve} %/an</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      ) : (
+        <p className="muted small">
+          Prix non disponible : moins de 5 ventes de maisons/appartements par an sur la fenêtre {p.dvper || 'DVF'}.
+          Aucune médiane pluriannuelle n&apos;est calculée : les prix fluctuent trop pour qu&apos;un lissage sur l&apos;ensemble de la période soit fiable.
+        </p>
+      )}
+
       <h4 className="local_soustitre">Géorisques</h4>
       <table className="elec-res">
         <tbody>
@@ -173,6 +202,9 @@ export default function Panel({ p, score, train, nuanceLabel, blocLabel, onClose
         {p.wiki && <L href={p.wiki}>Page Wikipédia de la commune →</L>}
         {p.curl && <L href={p.curl}>Fiche climat weatheo de la commune →</L>}
         <L href="https://inpn.mnhn.fr/zone/znieff">INPN — Zones naturelles ZNIEFF →</L>
+        <L href="https://www.data.gouv.fr/fr/datasets/demandes-de-valeurs-foncieres-geolocalisees/">
+          data.gouv — DVF (demandes de valeurs foncières) →
+        </L>
         <L href="https://www.data.gouv.fr/fr/datasets/elections-municipales-2026-resultats-du-premier-tour/">
           data.gouv — municipales 2026 (T1) →
         </L>

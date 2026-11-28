@@ -30,7 +30,7 @@ const DEFAULT_W = { elect: 35, georisques: 30, climat: 20, vegetation: 15 }
 const DEFAULT_P = {
   minScore: 0, stabMin: 0, geoMin: 0, znReq: false,
   tideal: 12, tAnnMin: -15, tAnnMax: 30, pAnnMin: 0, pAnnMax: 3000,
-  popMin: 0, popMax: 0, trainOrigin: '', trainMax: 0,
+  popMin: 0, popMax: 0, trainOrigin: '', trainMax: 0, pm2Max: 0,
 }
 
 const num = (v) => (v === '' || v == null ? null : Number(v))
@@ -187,6 +187,10 @@ export default function App() {
       const pop = num(p.pop)
       if (prefs.popMin > 0 && (pop == null || pop < prefs.popMin)) return false
       if (prefs.popMax > 0 && (pop == null || pop > prefs.popMax)) return false
+      if (prefs.pm2Max > 0) {
+        const dvp = num(p.dvp)
+        if (dvp == null || dvp > prefs.pm2Max) return false
+      }
       if (prefs.trainMax > 0) {
         const tt = trainTotal(p)
         if (tt == null || tt > prefs.trainMax) return false
@@ -236,6 +240,11 @@ export default function App() {
     if (p.tgn) l.push('Gare : ' + p.tgn + (p.tpm ? ' — Paris ' + hms(Number(p.tpm)) : ''))
     const tt = trainTotal(p)
     if (tt != null) l.push('Train depuis ' + originName + ' : ' + hms(tt))
+    const dvp = num(p.dvp)
+    if (dvp != null) {
+      l.push('Prix médian : ' + dvp.toLocaleString('fr-FR') + ' €/m² (DVF ' + p.dvan + ')')
+      if (p.dve !== '' && p.dve != null) l.push('Évolution : ' + p.dve + ' %/an (' + p.dvper + ')')
+    }
     if (p.gsc !== '' && p.gsc != null) l.push('Géorisques : ' + p.gsc + '/100')
     if (p.tann != null && p.tann !== '') l.push('T° moy. annuelle : ' + p.tann + ' °C')
     if (p.zn === '1') l.push('ZNIEFF-1 présente')
@@ -461,6 +470,13 @@ function Reglettes({ weights, setWeights, prefs, setPrefs, reset, filters, setFi
             label="Population maximale (0 = pas de filtre)"
             value={prefs.popMax} set={setP('popMax')} min={0} max={50000} step={500}
             format={(v) => (v ? v.toLocaleString('fr-FR') + ' hab.' : 'pas de filtre')}
+          />
+
+          <h4 className="local_soustitre">Marché immobilier (DVF)</h4>
+          <Reglette
+            label="Prix médian maximum au m² (dernier millésime exploitable, 0 = pas de filtre)"
+            value={prefs.pm2Max} set={setP('pm2Max')} min={0} max={8000} step={250}
+            format={(v) => (v ? v.toLocaleString('fr-FR') + ' €/m²' : 'pas de filtre')}
           />
 
           <h4 className="local_soustitre">Accès train (isochrone)</h4>

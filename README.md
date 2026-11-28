@@ -15,7 +15,7 @@ Produire un **score de prospect communal** : classer les communes françaises se
 | Géographique | Admin Express – contours des communes (code INSEE = clé de jointure) | IGN / data.gouv.fr | à intégrer |
 | Géographique | QPV (quartiers prioritaires), ZRR, distances et accessibilité | INSEE / ANCTS | à intégrer |
 | Économique | Revenus, pauvreté et coût de la vie (FILosofi, revenu médian, taux de pauvreté) | INSEE | à intégrer |
-| Économique | Demandes de valeurs foncières (DVF) – prix de vente immobiliers au niveau communal | DGFiP / data.gouv.fr | à intégrer |
+| Économique | Demandes de valeurs foncières (DVF) – prix médian au m² par commune + évolution (TCAM) | DGFiP / data.gouv.fr | **intégrée** |
 | Démographique | Populations légales du recensement, évolution démographique | INSEE | à intégrer |
 | Démographique | Pyramide des âges, ménages, résidences principales vs secondaires | INSEE (BdTopo / infracommunal) | à intégrer |
 
@@ -44,7 +44,7 @@ score = w_e·électoral + w_g·géographique + w_ec·économique + w_d·démogra
 - **Géographique** : densité, distance aux pôles urbains, accessibilité transports, QPV/ZRR.
 - **Économique** : revenu médian, taux de pauvreté, emploi, dynamisme.
 - **Démographique** : croissance de population, part des ménages propriétaires, âge médian, migrance résidentielle.
-- **Marché** : prix moyen au m² (DVF), volume de transactions, tension locative.
+- **Marché** : prix médian au m² du dernier millésime DVF exploitable, volume de ventes, évolution moyenne annuelle (TCAM, aucune médiane pluriannuelle) ; tension locative : restant.
 
 Clé de jointure universelle : **Code INSEE** (tous les jeux de données ci-dessus la portent).
 
@@ -72,8 +72,9 @@ Clé de jointure universelle : **Code INSEE** (tous les jeux de données ci-dess
 │   ├── build_znieff.py             # ZNIEFF-1 via WFS IGN/GeoPF (REF-18, cache reprise)
 │   ├── build_train.py              # GTFS SNCF national → graphe rail + gare de proximité (REF-21)
 │   ├── build_population.py         # populations légales + centre (geo.api.gouv.fr, REF-12)
+│   ├── fetch_dvf.py                # DVF DGFiP : prix médian annuel + TCAM (REF-10, cache reprise)
 │   └── data/                       # CSV par couche (communes_electorat, stabilite, climat,
-│                                   #   georisques, znieff, train, population)
+│                                   #   georisques, znieff, train, population, dvf)
 ├── checks/                         # journalisation des vérifications de la to-do
 ├── docs/
 │   ├── TODO.md, references.md      # données nécessaires et fiches de référence
@@ -94,6 +95,7 @@ Clé de jointure universelle : **Code INSEE** (tous les jeux de données ci-dess
    `python3 scripts/parse_mun2020.py` → `build_stabilite.py` → `build_climat.py` →
    `fetch_georisques.py` (≈ 30 min, cache/reprise) → `build_znieff.py` (≈ 45 min, cache/reprise) →
    `build_train.py` (GTFS SNCF national, ≈ 2 min, cache) → `build_population.py` (geo.api.gouv.fr) →
+   `fetch_dvf.py` (exports DVF 2021-2025, ≈ 10 min, cache/reprise) →
    `python3 scripts/build_snapshot.py`, puis commit du `.geojson` et de `reseau_train.json`.
 4. dans la carte : bandeau de navigation (modes de couleurs : orientation, score, stabilité,
    géorisques, climat), panneau flottant d'information au clic avec liens officiels
@@ -103,7 +105,11 @@ Clé de jointure universelle : **Code INSEE** (tous les jeux de données ci-dess
    Mode « Accès train » : choisir une gare de départ (TGV/Intercités/TER, GTFS SNCF) et
    un temps maximum porte-à-porte → isochrone : les communes hors périmètre sont filtrées,
    le temps de trajet départ → commune s'affiche au survol et dans la fiche. Filtres
-démographiques (population min/max) disponibles dans les réglettes.
+démographiques (population min/max) et marché immobilier (prix médian max, DVF)
+disponibles dans les réglettes. La fiche commune affiche le prix médian au m² du
+dernier millésime DVF exploitable (maisons/appartements) et son évolution moyenne
+annuelle (TCAM, ex. fenêtre 2021-2025) — pas de médiane pluriannuelle, les prix
+fluctuant trop sur l'ensemble de la période.
 
 ## 6. Déploiement Mistral Apps
 

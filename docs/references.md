@@ -47,10 +47,13 @@ Fiche de chaque donnée listée dans [`TODO.md`](TODO.md). Clé de jointure univ
 - **Champs utiles :** médiane du niveau de vie, taux de pauvreté, Gini.
 - **Usage :** revenu médian des communes du score.
 
-## REF-10 · DVF (Demandes de valeurs foncières)
-- **Source :** DGFiP via data.gouv.fr, jeu `demandes-de-valeurs-foncieres`
-- **Champs utiles :** nature_mutation, valeur_fonciere, surface_reelle_bati, type_local, code_commune.
-- **Usage :** prix médian au m², volume de transactions, dynamique du marché.
+## REF-10 · DVF (Demandes de valeurs foncières) — INTÉGRÉ
+- **Source :** DGFiP via data.gouv.fr, jeu `demandes-de-valeurs-foncieres` ; exports statiques géoréférencés `https://files.data.gouv.fr/geo-dvf/latest/csv/ANNEE/full.csv.gz` (2021-2025, ~92-130 Mo gz par millésime, aussi disponibles par département). Les API historiques (api.cquest.org/dvf, apimobile.dvf.etalab.gouv.fr) sont hors service.
+- **Champs utilisés :** nature_mutation, valeur_fonciere, surface_reelle_bati, type_local, code_commune.
+- **Règles de calcul :** ventes seules (`nature_mutation=Vente`), maisons/appartements, surface réelle bâtie ≥ 9 m², valeur > 1 000 € ; arrondissements PLM rattachés à la commune mère (75056, 69123, 13055) ; un millésime annuel n'est exploitable qu'avec ≥ 5 ventes.
+- **Indicateur évolution :** volontairement AUCUNE médiane pluriannuelle (les prix fluctuent trop pour qu'un lissage sur toute la période soit fiable). À la place : TCAM (%/an) entre le premier et le dernier millésime exploitables de la fenêtre (2021-2025 par défaut).
+- **Sorties :** `scripts/data/communes_dvf.csv` (prix médian du dernier millésime + déclinaison maisons/appartements, volume, TCAM, fenêtre) fusionné dans le snapshot (dvn, dvan, dvp, dvpm, dvpa, dvad, dvpd, dve, dvper).
+- **Limites :** millésime 2025 partiel (export du 18 mai 2026) ; terrains nus exclus ; petites communes sous le seuil de 5 ventes/an sans prix.
 
 ## REF-11 · Demande d'emploi / chômage local
 - **Source :** France Travail via data.gouv, INSEE (taux de chômage communal)
