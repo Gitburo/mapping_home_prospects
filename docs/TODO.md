@@ -16,7 +16,7 @@ Légende : ☐ à faire · ◐ en cours · ☑ fait et vérifié
 
 ## Courant géographique
 
-- [ ] **REF-06** — Admin Express (IGN) — contours des communes : densités, cartes, distances aux pôles.
+- [◐] **REF-06** — Admin Express (IGN) — contours des communes : géométries simplifiées intégrées au snapshot (choroplèthe ~35k communes) ; densités et distances aux pôles : restants.
 - [ ] **REF-07** — QPV (quartiers prioritaires) et ZRR — typologie socio-géographique.
 - [ ] **REF-08** — BPE (Base permanente des équipements) — services et équipements par commune.
 

@@ -29,10 +29,10 @@ Fiche de chaque donnée listée dans [`TODO.md`](TODO.md). Clé de jointure univ
 - **Source :** préfectures / précédents datasets du ministère (présidentielles 2022, législatives 2024)
 - **Usage :** trajectoires politiques, mobilisation.
 
-## REF-06 · Admin Express (IGN)
-- **Source :** data.gouv.fr, jeu `admin-express` (IGN)
+## REF-06 · Admin Express (IGN) — INTÉGRÉ (partiel)
+- **Source :** data.gouv.fr, jeu `admin-express` (IGN) ; géométries communales utilisées par le snapshot (`communes-avec-outre-mer.geojson`, simplification shapely, 35 357 features ~30 Mo).
 - **Format :** GeoPackage/Shapefile, clé `code INSEE`
-- **Usage :** contours communes, surfaces, densité, cartes.
+- **Usage :** contours communes, cartes (choroplèthe) ; surfaces, densité, distances aux pôles : restants.
 
 ## REF-07 · QPV et ZRR
 - **Source :** data.gouv.fr, jeu `quartiers-prioritaires-de-la-politique-de-la-ville` (ANCT) ; ZRR (INSEE)

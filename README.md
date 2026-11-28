@@ -12,11 +12,11 @@ Produire un **score de prospect communal** : classer les communes françaises se
 |---|---|---|---|
 | Électoral | Résultats municipales 2026 – 1er et 2e tour (communes, candidats élus, candidatures, secteurs PLM) | Ministère de l'Intérieur, data.gouv.fr | **intégré** |
 | Électoral | Répertoire national des élus | data.gouv.fr | à intégrer |
-| Géographique | Admin Express – contours des communes (code INSEE = clé de jointure) | IGN / data.gouv.fr | à intégrer |
+| Géographique | Admin Express – contours des communes (code INSEE = clé de jointure) | IGN / data.gouv.fr | **intégrée** (géométries simplifiées) |
 | Géographique | QPV (quartiers prioritaires), ZRR, distances et accessibilité | INSEE / ANCTS | à intégrer |
 | Économique | Revenus, pauvreté et coût de la vie (FILosofi, revenu médian, taux de pauvreté) | INSEE | à intégrer |
 | Économique | Demandes de valeurs foncières (DVF) – prix médian au m² par commune + évolution (TCAM) | DGFiP / data.gouv.fr | **intégrée** |
-| Démographique | Populations légales du recensement, évolution démographique | INSEE | à intégrer |
+| Démographique | Populations légales du recensement, évolution démographique | INSEE | **intégrée** (population + centre) |
 | Démographique | Pyramide des âges, ménages, résidences principales vs secondaires | INSEE (BdTopo / infracommunal) | à intégrer |
 
 ### Livrables
@@ -58,6 +58,7 @@ Clé de jointure universelle : **Code INSEE** (tous les jeux de données ci-dess
 │                                       → isochrones & temps de trajet calculés côté client
 │   └── src/                        # App.jsx (carte-nav + réglettes + recherche), Map.jsx
 │                                   #   (choroplèthe + tooltips), Fiche.jsx (panneau #local_dessus)
+├── apps/screenshots/              # captures PNG des vues de la carte (scripts/snapshot_ui.py)
 ├── apps/api/                      # backend FastAPI (scaffold Mistral Apps) : /api/health/*
 │                                   #   + service du SPA (apps/web/dist) à la racine
 ├── mistral.json                   # manifeste de l'app Mistral (module api, route /, port 3000)
@@ -83,6 +84,8 @@ Clé de jointure universelle : **Code INSEE** (tous les jeux de données ci-dess
 │   └── spec_v1.md                  # spécification du produit final
 ├── vercel.json                     # build monorepo pour Vercel
 ├── journal.md                      # log des modifications par commit
+├── croisement_gauche_nat_moins10k.csv     # 522 communes de gauche < 10 000 hab. :
+│                                           #   4 NAT, stabilité, train, population (tri train)
 ├── municipalites_gauche_2026.xlsx         # livrable principal (3 feuilles)
 ├── municipalites_gauche_2026_resume.csv   # résumé CSV des 820 municipalités
 └── README.md
