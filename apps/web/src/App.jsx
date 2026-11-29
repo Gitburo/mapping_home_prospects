@@ -259,6 +259,8 @@ export default function App() {
     if (p.tann != null && p.tann !== '') l.push('T° moy. annuelle : ' + p.tann + ' °C')
     if (p.zn === '1') l.push('ZNIEFF-1 présente')
     if (p.ffx !== '' && p.ffx != null) l.push('Forêt : ' + p.ffx + ' %' + (p.fe1 ? ' — ' + p.fe1 : ''))
+    if (p.onat !== '' && p.onat != null) l.push('Nature : ' + p.onat + ' % · Artificialisé : ' + p.oart + ' % (OSO)')
+    if (p.rpx !== '' && p.rpx != null) l.push('Agriculture : ' + p.rpx + ' % (RPG)')
     return l.join('<br/>')
   }, [weights, prefs, trainTotal, originName])
 

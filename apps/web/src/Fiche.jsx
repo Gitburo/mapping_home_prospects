@@ -236,6 +236,61 @@ export default function Panel({ p, score, train, nuanceLabel, blocLabel, onClose
         </tbody>
       </table>
 
+      <h4 className="local_soustitre">Occupation du sol (CES-Bio/THEIA OSO 2023)</h4>
+      <table className="elec-res">
+        <tbody>
+          {[
+            ['Naturelle (forêt + prairies + landes + eau)', p.onat],
+            ['Artificialisée', p.oart],
+            ['Cultures', p.ocul],
+            ['Prairies', p.opra],
+            ['Forêt', p.ofor],
+            ['Vergers, vignes, serres', p.ovvg],
+            ['Pelouses, landes ligneuses', p.oplo],
+            ['Eau, surfaces minérales', p.oeau],
+          ].some(([, v]) => v !== '' && v != null) ? (
+            [
+              ['Naturelle (forêt + prairies + landes + eau)', p.onat],
+              ['Artificialisée', p.oart],
+              ['Cultures', p.ocul],
+              ['Prairies', p.opra],
+              ['Forêt', p.ofor],
+              ['Vergers, vignes, serres', p.ovvg],
+              ['Pelouses, landes ligneuses', p.oplo],
+              ['Eau, surfaces minérales', p.oeau],
+            ].filter(([, v]) => v !== '' && v != null).map(([l, v]) => (
+              <tr key={l}><th>{l}</th><td className="tc_nombre">{Number(v).toLocaleString('fr-FR')} %</td></tr>
+            ))
+          ) : (
+            <tr><th>Occupation du sol</th><td><i className="muted">n/d (hors couverture OSO : DROM)</i></td></tr>
+          )}
+        </tbody>
+      </table>
+
+      <h4 className="local_soustitre">Cultures déclarées (RPG 2025)</h4>
+      {p.rha != null && p.rha !== '' ? (
+        <table className="elec-res">
+          <tbody>
+            <tr>
+              <th>Surface agricole déclarée</th>
+              <td className="tc_nombre">{Number(p.rha).toLocaleString('fr-FR')} ha{p.rpx !== '' && p.rpx != null ? ` (${Number(p.rpx).toLocaleString('fr-FR')} % de la commune)` : ''}</td>
+            </tr>
+            <tr>
+              <th>Principales cultures</th>
+              <td>
+                {[
+                  [p.rg1, p.rgp], [p.rg2, p.rgq], [p.rg3, p.rgr],
+                ].filter(([g]) => g)
+                  .map(([g, q]) => `${g} (${Number(q).toLocaleString('fr-FR')} %)`)
+                  .join(' · ')}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      ) : (
+        <p className="small muted">Aucune parcelle RPG 2025 déclarée sur la commune.</p>
+      )}
+
       <h4 className="local_soustitre">Liens officiels</h4>
       <ul className="liens_officiels">
         <L href={`https://www.georisques.gouv.fr/mes-risques/connaitre-les-risques-pres-de-chez-moi/rapport?code_insee=${p.insee}`}>
@@ -246,6 +301,12 @@ export default function Panel({ p, score, train, nuanceLabel, blocLabel, onClose
         <L href="https://inpn.mnhn.fr/zone/znieff">INPN — Zones naturelles ZNIEFF →</L>
         <L href="https://www.data.gouv.fr/fr/datasets/bd-foret-r/">
           data.gouv — BD Forêt (couverture et essences forestières) →
+        </L>
+        <L href="https://entrepot.recherche.data.gouv.fr/dataset.xhtml?persistentId=doi:10.57745/UZ2NJ7">
+          data.gouv — CES-Bio/THEIA OSO (occupation du sol 10 m) →
+        </L>
+        <L href="https://www.data.gouv.fr/fr/datasets/registre-parcellaire-graphique-rpg-contours-des-parcelles-et-ilots-culturaux-et-leur-groupe-de-cultures-majoritaire/">
+          data.gouv — Registre Parcellaire Graphique (RPG) →
         </L>
         <L href="https://www.data.gouv.fr/fr/datasets/demandes-de-valeurs-foncieres-geolocalisees/">
           data.gouv — DVF (demandes de valeurs foncières) →
