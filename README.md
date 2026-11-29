@@ -75,9 +75,12 @@ Clé de jointure universelle : **Code INSEE** (tous les jeux de données ci-dess
 │   ├── build_population.py         # populations légales + centre (geo.api.gouv.fr, REF-12)
 │   ├── fetch_dvf.py                # DVF DGFiP : prix médian annuel + TCAM (REF-10, cache reprise)
 │   ├── build_forets.py             # forêt : taux de boisement + essences (REF-18, WFS IGN, cache reprise)
+│   ├── build_oso.py                # occupation du sol CES-Bio/OSO 2023 raster 10 m (REF-18)
+│   ├── build_rpg.py                # cultures déclarées RPG 2025 via WFS IGN (REF-18, cache reprise)
 │   ├── snapshot_ui.py              # captures PNG des vues de la carte (Playwright/Chromium)
 │   └── data/                       # CSV par couche (communes_electorat, stabilite, climat,
-│                                   #   georisques, znieff, train, population, dvf, forets)
+│                                   #   georisques, znieff, train, population, dvf, forets,
+│                                   #   oso, rpg)
 ├── checks/                         # journalisation des vérifications de la to-do
 ├── docs/
 │   ├── TODO.md, references.md      # données nécessaires et fiches de référence
@@ -102,6 +105,8 @@ Clé de jointure universelle : **Code INSEE** (tous les jeux de données ci-dess
    `build_train.py` (GTFS SNCF national, ≈ 2 min, cache) → `build_population.py` (geo.api.gouv.fr) →
    `fetch_dvf.py` (exports DVF 2021-2025, ≈ 10 min, cache/reprise) →
    `build_forets.py` (taux de boisement Inventaire forestier + essences BD Forêt v2 via WFS IGN,
+   ≈ 40 min, cache/reprise) → `build_oso.py` (raster CES-Bio/OSO 2023 10 m, ≈ 1 h une fois le
+   raster téléchargé, cache/reprise) → `build_rpg.py` (parcelles RPG 2025 via WFS IGN,
    ≈ 40 min, cache/reprise) →
    `python3 scripts/build_snapshot.py`, puis commit du `.geojson` et de `reseau_train.json`.
 4. dans la carte : bandeau de navigation (modes de couleurs : orientation, score, stabilité,
@@ -124,6 +129,10 @@ fluctuant trop sur l'ensemble de la période. Section « Forêt » : taux de boi
 et surface forestière (Inventaire forestier IGN, table taux_boisement_communal),
 composition feuillus/conifères/mixtes, et essences dominantes (BD Forêt v2,
 part des surfaces intersectées) — couverture hexagone + Corse (DROM non cartographiés).
+   Sections « Occupation du sol » (CES-Bio/THEIA OSO 2023 : naturelle, artificialisée,
+cultures, prairies, forêt, vergers/vignes/serres, landes, eau) et « Cultures déclarées »
+(RPG 2025 : surface agricole déclarée et top 3 des groupes de cultures) dans la fiche,
+et lignes correspondantes au survol — données indicatives, sans effet sur le scoring.
 5. contrôle visuel : `python3 scripts/snapshot_ui.py` génère des captures PNG de
    chaque vue (modes de couleurs, isochrone train, réglettes DVF, fiche commune)
    via Chromium headless (Playwright) ; voir l'en-tête du script pour les

@@ -81,6 +81,16 @@ LAYER_MAP = {
         'foret_ess2': 'fe2', 'foret_ess2_pct': 'feq',
         'foret_ess3': 'fe3', 'foret_ess3_pct': 'fer',
     },
+    'communes_oso.csv': {
+        'oso_art': 'oart', 'oso_cul': 'ocul', 'oso_pra': 'opra',
+        'oso_vvg': 'ovvg', 'oso_for': 'ofor', 'oso_plo': 'oplo',
+        'oso_eau': 'oeau', 'oso_nat': 'onat',
+    },
+    'communes_rpg.csv': {
+        'rpg_ha': 'rha', 'rpg_pct': 'rpx', 'rpg_g1': 'rg1',
+        'rpg_g1_pct': 'rgp', 'rpg_g2': 'rg2', 'rpg_g2_pct': 'rgq',
+        'rpg_g3': 'rg3', 'rpg_g3_pct': 'rgr',
+    },
 }
 
 

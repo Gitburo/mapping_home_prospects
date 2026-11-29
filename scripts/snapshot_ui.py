@@ -177,6 +177,18 @@ def main():
                 path=os.path.join(args.out, 'fiche-marche-dvf.png'))
             print('capture : fiche-commune.png, fiche-marche-dvf.png', flush=True)
 
+            for titre, nom in [('For\u00eat', 'fiche-foret'),
+                               ('Occupation du sol', 'fiche-oso'),
+                               ('Cultures d\u00e9clar\u00e9es', 'fiche-rpg')]:
+                h = page.locator('#local_dessus h4', has_text=titre)
+                if not h.count():
+                    continue
+                h.scroll_into_view_if_needed()
+                page.wait_for_timeout(400)
+                page.locator('#local_dessus').screenshot(
+                    path=os.path.join(args.out, f'{nom}.png'))
+                print('capture :', nom + '.png', flush=True)
+
             browser.close()
     finally:
         srv.shutdown()
