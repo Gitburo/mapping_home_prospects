@@ -258,6 +258,7 @@ export default function App() {
     if (p.gsc !== '' && p.gsc != null) l.push('Géorisques : ' + p.gsc + '/100')
     if (p.tann != null && p.tann !== '') l.push('T° moy. annuelle : ' + p.tann + ' °C')
     if (p.zn === '1') l.push('ZNIEFF-1 présente')
+    if (p.ffx !== '' && p.ffx != null) l.push('Forêt : ' + p.ffx + ' %' + (p.fe1 ? ' — ' + p.fe1 : ''))
     return l.join('<br/>')
   }, [weights, prefs, trainTotal, originName])
 

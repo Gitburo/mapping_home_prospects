@@ -73,6 +73,14 @@ LAYER_MAP = {
         'dvf_an_deb': 'dvad', 'dvf_pm2_deb': 'dvpd',
         'dvf_evol': 'dve', 'dvf_periode': 'dvper',
     },
+    'communes_forets.csv': {
+        'foret_ha': 'fha', 'foret_pct': 'ffx',
+        'foret_feuillus': 'fff', 'foret_coniferes': 'ffc',
+        'foret_mixtes': 'ffm', 'foret_sans_couvert': 'ffs',
+        'foret_an': 'fan', 'foret_ess1': 'fe1', 'foret_ess1_pct': 'fep',
+        'foret_ess2': 'fe2', 'foret_ess2_pct': 'feq',
+        'foret_ess3': 'fe3', 'foret_ess3_pct': 'fer',
+    },
 }
 
 

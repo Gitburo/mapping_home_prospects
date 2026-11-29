@@ -103,6 +103,13 @@ Fiche de chaque donnée listée dans [`TODO.md`](TODO.md). Clé de jointure univ
 - **Source :** Météo-France ouvertes — données climatologiques de base (RR, TN, TX, HU), normales 1991–2020 ; assoc stations→commune
 - **Usage :** grille « climat doux/humidité » 0–100 (20 % du score).
 
-## REF-18 · Végétation & biodiversité
-- **Sources :** CES-Bio/Theia (occupation du sol), RPG — Registre parcellaire graphique (cultures agricoles), ZNIEFF (INPN). 
-- **Usage :** part de surface en nature/agriculture + diversité des compositions (15 % du score).
+## REF-18 · Végétation & biodiversité — INTÉGRÉ (partiel : forêt + ZNIEFF)
+- **Sources intégrées :**
+  - ZNIEFF-1 (INPN/MNHN via WFS GeoPF/IGN) : présence + nombre de sites par commune (cf. check-10).
+  - Forêt — `taux_boisement_communal` (Observatoire des forêts / Inventaire forestier IGN, WFS GeoPF) : surface forestière (ha), taux de boisement (%), composition feuillus / conifères / mixtes / sans couvert (ha), millésime photo (`annee_pva`) — 31 675 communes métropole + Corse ; trou source : dpts 01 et 07 absents de la table.
+  - Forêt — BD Forêt® v2, couche `LANDCOVER.FORESTINVENTORY.V2:formation_vegetale` (WFS GeoPF/IGN) : formations forestières (codes FF*/FO*, ≥ 0,5 ha) décrites par type (`tfv`) et essence prépondérante ; intersection avec la géométrie (simplifiée) des communes, surfaces recalculées en Lambert-93 → essences dominantes (top 3, part des surfaces forestières) — hexagone + Corse, DROM non couverts.
+- **Script :** `scripts/build_forets.py` (cache/reprise `cache_forets/`, WFS plafonné à 20 000 features : pagination par département, CQL `dpt='xx'`) → `scripts/data/communes_forets.csv` (14 colonnes `foret_*`).
+- **Repli :** pour les communes sans taux officiel (01, 07) : taux estimé = surface BD Forêt v2 intersectée / surface communale officielle (geo.api.gouv.fr), sans millésime photo.
+- **Résultat :** 3 282 communes traitées ; 3 162 avec un taux de boisement (3 011 officiels + 151 estimés), 3 127 avec essences dominantes. Exemples vérifiés : Ollainville (91) 33 % — Feuillus 65,6 %, Chênes décidus 27,0 % ; Barcelonnette (04) 56 %, 938,6 ha — Pin sylvestre 44,8 % ; Paris 10 % (bois) — Feuillus 97,6 %.
+- **Usage :** fiche commune section « Forêt (Inventaire forestier · BD Forêt v2) » + ligne tooltip « Forêt : x % — essence ». Le sous-score végétation reste fondé sur la présence ZNIEFF-1 (pondération 15 %) ; l'intégration du taux de boisement dans le score est à l'étude.
+- **Restants (v2) :** CES-Bio/Theia OSO (raster 10 m, parts de surface par poste), RPG (parts de cultures agricoles).
