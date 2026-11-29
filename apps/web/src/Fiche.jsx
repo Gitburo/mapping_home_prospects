@@ -194,6 +194,48 @@ export default function Panel({ p, score, train, nuanceLabel, blocLabel, onClose
             : <span className="muted">n/d (hors métropole ou couche manquante)</span>}
       </p>
 
+      <h4 className="local_soustitre">Forêt (Inventaire forestier · BD Forêt v2)</h4>
+      <table className="elec-res">
+        <tbody>
+          <tr>
+            <th>Taux de boisement</th>
+            <td className="tc_nombre">{p.ffx != null && p.ffx !== '' ? `${p.ffx} %` : <i className="muted">n/d</i>}</td>
+          </tr>
+          <tr>
+            <th>Surface forestière</th>
+            <td className="tc_nombre">
+              {p.fha != null && p.fha !== ''
+                ? `${Number(p.fha).toLocaleString('fr-FR')} ha${p.fan ? ` (millésime photo ${p.fan})` : ''}`
+                : <i className="muted">n/d</i>}
+            </td>
+          </tr>
+          {(p.fff || p.ffc || p.ffm) && (
+            <tr>
+              <th>Composition (ha)</th>
+              <td>
+                {[
+                  p.fff ? `feuillus ${Number(p.fff).toLocaleString('fr-FR')}` : '',
+                  p.ffc ? `conifères ${Number(p.ffc).toLocaleString('fr-FR')}` : '',
+                  p.ffm ? `mixtes ${Number(p.ffm).toLocaleString('fr-FR')}` : '',
+                ].filter(Boolean).join(' · ')}
+              </td>
+            </tr>
+          )}
+          <tr>
+            <th>Essences dominantes</th>
+            <td>
+              {p.fe1
+                ? [
+                    [p.fe1, p.fep], [p.fe2, p.feq], [p.fe3, p.fer],
+                  ].filter(([e]) => e)
+                    .map(([e, q]) => `${e} (${Number(q).toLocaleString('fr-FR')} %)`)
+                    .join(' · ')
+                : <i className="muted">n/d (hors couverture BD Forêt v2 : DROM)</i>}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
       <h4 className="local_soustitre">Liens officiels</h4>
       <ul className="liens_officiels">
         <L href={`https://www.georisques.gouv.fr/mes-risques/connaitre-les-risques-pres-de-chez-moi/rapport?code_insee=${p.insee}`}>
@@ -202,6 +244,9 @@ export default function Panel({ p, score, train, nuanceLabel, blocLabel, onClose
         {p.wiki && <L href={p.wiki}>Page Wikipédia de la commune →</L>}
         {p.curl && <L href={p.curl}>Fiche climat weatheo de la commune →</L>}
         <L href="https://inpn.mnhn.fr/zone/znieff">INPN — Zones naturelles ZNIEFF →</L>
+        <L href="https://www.data.gouv.fr/fr/datasets/bd-foret-r/">
+          data.gouv — BD Forêt (couverture et essences forestières) →
+        </L>
         <L href="https://www.data.gouv.fr/fr/datasets/demandes-de-valeurs-foncieres-geolocalisees/">
           data.gouv — DVF (demandes de valeurs foncières) →
         </L>

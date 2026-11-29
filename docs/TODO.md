@@ -26,7 +26,7 @@ Légende : ☐ à faire · ◐ en cours · ☑ fait et vérifié
 
 - [x] **REF-16** — Géorisques (BRGM, API v1) — sismique, radon, RGA, argiles BRGM/ClimaScore, GASPAR (risques + PPRn), cat'Nat, BDIFF incendies → score 0–100 « risque faible ». ☑ vérifié (cf. check-08)
 - [x] **REF-17** — Climat & hygrométrie — normales mensuelles et annuelles 1991-2020 vs 1961-1990 par commune (TDN/TX moyennes et précipitations, source weatheo/CODELIO dérivé Météo-France). Hygrométrie relative : non disponible dans le jeu, à reprendre (voir check-09).
-- [◐] **REF-18** — Végétation & biodiversité — ZNIEFF-1 (INPN/MNHN via WFS IGN) : présence/count par commune ✔ (cf. check-10) ; CES-Bio/OSO et RPG (parts de cultures) : restants, à intégrer en v2.
+- [◐] **REF-18** — Végétation & biodiversité — ZNIEFF-1 (INPN/MNHN via WFS IGN) : présence/count par commune ✔ (cf. check-10) ; forêt : taux de boisement communal + surface forestière + composition feuillus/conifères/mixtes (Inventaire forestier IGN, `taux_boisement_communal`) et essences dominantes (BD Forêt® v2, `formation_vegetale`, intersections communes) via `build_forets.py` ✔ ; CES-Bio/OSO (raster) et RPG (parts de cultures) : restants, à intégrer en v2.
 
 ## Courant mobilité (spec v1)
 

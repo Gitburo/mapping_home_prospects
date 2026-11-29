@@ -74,9 +74,10 @@ Clé de jointure universelle : **Code INSEE** (tous les jeux de données ci-dess
 │   ├── build_train.py              # GTFS SNCF national → graphe rail + gare de proximité (REF-21)
 │   ├── build_population.py         # populations légales + centre (geo.api.gouv.fr, REF-12)
 │   ├── fetch_dvf.py                # DVF DGFiP : prix médian annuel + TCAM (REF-10, cache reprise)
+│   ├── build_forets.py             # forêt : taux de boisement + essences (REF-18, WFS IGN, cache reprise)
 │   ├── snapshot_ui.py              # captures PNG des vues de la carte (Playwright/Chromium)
 │   └── data/                       # CSV par couche (communes_electorat, stabilite, climat,
-│                                   #   georisques, znieff, train, population, dvf)
+│                                   #   georisques, znieff, train, population, dvf, forets)
 ├── checks/                         # journalisation des vérifications de la to-do
 ├── docs/
 │   ├── TODO.md, references.md      # données nécessaires et fiches de référence
@@ -100,6 +101,8 @@ Clé de jointure universelle : **Code INSEE** (tous les jeux de données ci-dess
    `fetch_georisques.py` (≈ 30 min, cache/reprise) → `build_znieff.py` (≈ 45 min, cache/reprise) →
    `build_train.py` (GTFS SNCF national, ≈ 2 min, cache) → `build_population.py` (geo.api.gouv.fr) →
    `fetch_dvf.py` (exports DVF 2021-2025, ≈ 10 min, cache/reprise) →
+   `build_forets.py` (taux de boisement Inventaire forestier + essences BD Forêt v2 via WFS IGN,
+   ≈ 40 min, cache/reprise) →
    `python3 scripts/build_snapshot.py`, puis commit du `.geojson` et de `reseau_train.json`.
 4. dans la carte : bandeau de navigation (modes de couleurs : orientation, score, stabilité,
    géorisques, climat), panneau flottant d'information au clic avec liens officiels
@@ -117,7 +120,10 @@ démographiques (population min/max) et marché immobilier (prix médian max, DV
 disponibles dans les réglettes. La fiche commune affiche le prix médian au m² du
 dernier millésime DVF exploitable (maisons/appartements) et son évolution moyenne
 annuelle (TCAM, ex. fenêtre 2021-2025) — pas de médiane pluriannuelle, les prix
-fluctuant trop sur l'ensemble de la période.
+fluctuant trop sur l'ensemble de la période. Section « Forêt » : taux de boisement
+et surface forestière (Inventaire forestier IGN, table taux_boisement_communal),
+composition feuillus/conifères/mixtes, et essences dominantes (BD Forêt v2,
+part des surfaces intersectées) — couverture hexagone + Corse (DROM non cartographiés).
 5. contrôle visuel : `python3 scripts/snapshot_ui.py` génère des captures PNG de
    chaque vue (modes de couleurs, isochrone train, réglettes DVF, fiche commune)
    via Chromium headless (Playwright) ; voir l'en-tête du script pour les
