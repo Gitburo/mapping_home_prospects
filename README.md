@@ -22,14 +22,12 @@ Produire un **score de prospect communal** : classer les communes françaises se
 ### Livrables
 
 - **Carte interactive** (`apps/web`) — choroplèthe des ~35 000 communes : score d'adéquation (pondérations ajustables en direct, application généraliste : l'utilisateur·rice choisit son bloc politique — gauche, droite/centre, extrême droite, autre — dans les réglettes), orientation politique, filtres (recherche, département, orientation, segment, score minimum) et fiche commune (liste gagnante, maire, % voix, sièges, Wikipédia).
-- **`municipalites_gauche_2026.xlsx`** — 820 communes de 1 000 hab. et plus dont la liste gagnante porte une nuance de gauche / extrême gauche (ministère de l'Intérieur), avec tête de liste (maire), scores, sièges, tour décisif, lien Wikipédia, et feuille dédiée aux 33 communes de gauche radicale.
-- **`municipalites_gauche_2026_resume.csv`** — résumé CSV (séparateur `;`, UTF-8 BOM) des mêmes 820 municipalités.
 
 ### Méthode électorale (déjà appliquée)
 
 1. Résultats du **tour décisif** (2e tour si la commune en a connu un).
 2. Gagnante = liste aux **plus de sièges** au conseil municipal, à égalité le plus de voix.
-3. Classement par **nuance officielle** : LSOC, LDVG, LUG, LCOM, LFI, LEXG, LECO, LVEC → gauche / extrême gauche ; nuances de droite, d'extrême droite et non positionnées (LDIV, LREG…) exclues.
+3. Classement par **nuance officielle** du ministère de l'Intérieur, rattachée à un **bloc politique** (gauche, droite/centre, extrême droite, autre) : le bloc est choisi par l'utilisateur·rice dans les réglettes (application généraliste).
 4. Limite connue : le ministère ne publie de nuance que pour les communes **≥ 1 000 hab.** (scrutin de liste).
 
 ## 3. Articulation du scoring prospect (cible)
@@ -53,7 +51,8 @@ Clé de jointure universelle : **Code INSEE** (tous les jeux de données ci-dess
 ```
 ├── apps/web/                       # application carte (Vite + React + Leaflet), style Unistra
 │   ├── public/data/communes.geojson  # snapshot statique fusionné (~35k communes : électoral,
-│   │                                   stabilité, géorisques, climat, ZNIEFF, train, population)
+│   │                                   stabilité, géorisques, climat, ZNIEFF, train, population,
+│   │                                   DVF, forêt, OSO, RPG)
 │   └── public/data/reseau_train.json # graphe ferroviaire national (~0,6 Mo : stations, arêtes)
 │                                       → isochrones & temps de trajet calculés côté client
 │   └── src/                        # App.jsx (carte-nav + réglettes + recherche), Map.jsx
@@ -88,10 +87,6 @@ Clé de jointure universelle : **Code INSEE** (tous les jeux de données ci-dess
 │   └── spec_v1.md                  # spécification du produit final
 ├── vercel.json                     # build monorepo pour Vercel
 ├── journal.md                      # log des modifications par commit
-├── croisement_gauche_nat_moins10k.csv     # 522 communes de gauche < 10 000 hab. :
-│                                           #   4 NAT, stabilité, train, population (tri train)
-├── municipalites_gauche_2026.xlsx         # livrable principal (3 feuilles)
-├── municipalites_gauche_2026_resume.csv   # résumé CSV des 820 municipalités
 └── README.md
 ```
 
@@ -150,11 +145,14 @@ Le dépôt est prêt pour `mistral deploy` (CLI v0.18+, session authentifiée ou
 3. le premier déploiement écrit un binding `deployment` dans `mistral.json` à committer ;
 4. suivi : `mistral apps list`, runs de déploiement et logs via le MCP Studio en cas d'échec.
 
-## 6. Setup Mistral
+## 7. Workflow Mistral (régénération des données)
 
-Voir **[docs/mistral_workflow.md](docs/mistral_workflow.md)** : pipeline d'ingestion → croisement → scoring → export, déployable comme workflow Mistral (déclencheurs manuel ou planifié), avec conventions de secrets et de connecteurs (GitHub, data.gouv via HTTP).
+Voir **[docs/mistral_workflow.md](docs/mistral_workflow.md)** : les deux voies de déploiement
+en ligne (Vercel statique, Mistral Apps) et le workflow Mistral optionnel de **régénération
+planifiée du snapshot** (ingestion data.gouv → scripts de couches → PR), avec conventions de
+secrets et de connecteurs (GitHub, data.gouv via HTTP).
 
-## 7. Développement local
+## 8. Développement local
 
 ```bash
 cd apps/web && npm install && npm run dev   # http://localhost:5173

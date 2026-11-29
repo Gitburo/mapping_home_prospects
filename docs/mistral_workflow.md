@@ -1,104 +1,96 @@
-# Setup workflow Mistral — mapping_home_prospects
+# Mistral & déploiement en ligne — mapping_home_prospects
 
-Objectif : exécuter de bout en bout, sur la plateforme Mistral (Workflows), le pipeline
-**ingestion data.gouv → croisement multi-sources → scoring → export CSV/Excel sur ce dépôt**.
+Le produit est une **carte statique** (Vite + React + Leaflet) servie avec son snapshot
+`apps/web/public/data/communes.geojson` (~31 Mo) et son graphe ferroviaire
+`reseau_train.json` : aucun backend ni base de données n'est nécessaire. Deux voies de
+déploiement en ligne sont documentées ici, plus un workflow Mistral **optionnel** pour
+rafraîchir les données à intervalle régulier.
 
-## 1. Architecture du workflow
+## 1. Déploiement Vercel (recommandé, 100 % statique)
+
+1. Importer le dépôt GitHub sur Vercel (framework « **Other** ») : le build est déjà décrit
+   dans `vercel.json` (compile `apps/web/` et sert `dist/` en statique) ;
+2. aucune variable d'environnement ni configuration requise — la carte entière
+   (choroplèthe, isochrones train côté client, fiche commune) fonctionne sur fichiers statiques ;
+3. chaque push sur `main` redéploie automatiquement (build Vite `bun run build` /
+   `npm run build`, < 1 min) ;
+4. pour régénérer le snapshot après mise à jour des couches : voir §5 du README
+   (`parse_mun2020.py` → `build_stabilite.py` → … → `build_rpg.py` → `build_snapshot.py`),
+   committer le `.geojson` et pousser.
+
+## 2. Déploiement Mistral Apps (`mistral deploy`)
+
+Le dépôt est prêt pour `mistral deploy` (CLI v0.18+, session authentifiée ou `MISTRAL_API_KEY`) :
+
+1. `mistral deploy --from-disk` depuis la racine du dépôt (premier déploiement :
+   `--organization <org>` requis) ;
+2. l'image `deploy/docker/Dockerfile.api` compile le frontend (stage `node:22`,
+   `npm ci && npm run build`) puis sert `apps/web/dist` (StaticFiles, `html=True`) à `/` —
+   la carte, avec `/data/communes.geojson`, est servie par l'app ; `/api/health/*`
+   (FastAPI, `apps/api`) reste disponible ;
+3. le premier déploiement écrit un binding `deployment` dans `mistral.json` à committer ;
+4. suivi : `mistral apps list`, runs de déploiement et logs via le MCP Studio en cas d'échec.
+
+## 3. Workflow Mistral optionnel : régénération planifiée du snapshot
+
+Le pipeline de données est **locales-first** : les scripts Python de `scripts/` exécutés
+depuis le dépôt (sandbox, machine locale ou runner) téléchargent les sources data.gouv,
+construisent les couches en cache/reprise, puis fusionnent le snapshot. Un workflow Mistral
+peut automatiser ce cycle :
 
 ```
-[Trigger : cron 1er du mois / webhook / manuel]
+[Trigger : cron (1er du mois) / manuel]
         │
         ▼
-[Étape 1 — Ingestion]         télécharge les jeux de données (HTTP, cf. §4), met en cache le code INSEE
+[Étape 1 — Ingestion]      télécharge les jeux data.gouv (étapes HTTP publiques, cf. §5)
         │
         ▼
-[Étape 2 — Normalisation]     harmonise les colonnes (Code INSEE, libellé, département), déduplique
+[Étape 2 — Couches]        exécute les scripts de couches (cache/reprise) :
+        │                  parse_mun2020, build_stabilite, build_climat, fetch_georisques,
+        │                  build_znieff, build_train, build_population, fetch_dvf,
+        │                  build_forets, build_oso, build_rpg
+        ▼
+[Étape 3 — Snapshot]       build_snapshot.py → communes.geojson (+ reseau_train.json si GTFS neuf)
         │
         ▼
-[Étape 3 — Croisement]        joint électoral × géographique × économique × démographique sur Code INSEE
-        │
+[Étape 4 — Publication]    connecteur GitHub : commit du .geojson sur une branche dédiée
+        │                  (ex. data/snapshot-<date>) + PR vers main
         ▼
-[Étape 4 — Scoring]           calcule le score composite et les segments de prospects
-        │
-        ▼
-[Étape 5 — Export]            écrit CSV (résumé) + XLSX (détail) et pousse sur GitHub (connector GitHub)
-        │
-        ▼
-[Notification]                résumé exécutif (top N communes, évolutions vs run précédent)
+[Notification]             résumé (taille du snapshot, couches rafraîchies, anomalies)
 ```
 
-## 2. Dépendances et connecteurs
+Après merge de la PR, Vercel redéploie automatiquement (§1.3).
+
+## 4. Dépendances et connecteurs
 
 | Besoin | Solution Mistral |
 |---|---|
 | Téléchargement data.gouv | étape HTTP du workflow (datasets publics, pas d'authentification) |
-| Calcul / scoring | étape de code (Python + pandas) |
-| Push des livrables | connecteur **GitHub** (déjà activé dans cette session) |
-| Secrets (token GitHub fin-grained, limité à ce dépôt, contenu lecture/écriture) | Mistral Secrets — ne jamais stocker le token dans le code ni dans le dépôt |
+| Exécution des scripts | étape de code (Python 3.12 + shapely/pyproj/rasterio) ou runner avec le dépôt cloné |
+| Push du snapshot | connecteur **GitHub** (PR, jamais de push direct sur `main`) |
+| Secrets (token GitHub fine-grained, limité à ce dépôt, contenu lecture/écriture) | Mistral Secrets — ne jamais stocker le token dans le code ni dans le dépôt |
 | Déclencheur périodique | trigger planifié (mistral trigger) |
 
-## 3. Articulation (yml indicatif)
+## 5. Sources (datasets data.gouv consommés par les scripts)
 
-```yaml
-workflow: mapping_home_prospects
-name: prospect-scoring
-on:
-  schedule: "0 6 1 * *"     # chaque 1er du mois à 6h
-  manual: true
-steps:
-  - id: fetch
-    type: http
-    config:
-      urls: ${sources}       # cf. §4
-  - id: cross
-    type: code
-    runtime: python3
-    entrypoint: cross.py     # jointure sur Code INSEE + calculs
-  - id: score
-    type: code
-    runtime: python3
-    entrypoint: score.py     # score composite pondéré + segments
-  - id: export
-    type: github
-    config:
-      repo: Gitburo/mapping_home_prospects
-      branch: data/villes-score
-      files: ["prospects_score.csv", "prospects_score.xlsx"]
-  - id: notify
-    type: mistral
-    config:
-      prompt: "Résume les évolutions du scoring des communes (top 20, hausses notables)."
-```
+Les URL exactes de ressources sont retrouvables via l'API
+`https://www.data.gouv.fr/api/1/datasets/<slug>/` ; les gros fichiers (~200 Mo municipales,
+~5,6 Go OSO) ne sont **jamais committés** :
 
-## 4. Sources (données officielles à télécharger)
+- `elections-municipales-2026-resultats-du-premier-tour` / `…-second-tour` (secteurs PLM inclus) / `…-listes-candidates-au-premier-tour`
+- `admin-express` (IGN — géométries des communes)
+- `demandes-de-valeurs-foncieres` (DGFiP — prix médians, TCAM)
+- populations légales + geo.api.gouv.fr (population, surface, centre)
+- GTFS « Réseau SNCF TGV, Intercités et TER » (transport.data.gouv.fr)
+- WFS GeoPF/IGN : ZNIEFF-1, `taux_boisement_communal`, BD Forêt v2, RPG 2025
+- CES-Bio/THEIA OSO 2023 (entrepot.recherche.data.gouv.fr, doi:10.57745/UZ2NJ7)
 
-Déposés data.gouv (les URL exactes de ressources sont retrouvables via l'API
-`https://www.data.gouv.fr/api/1/datasets/<slug>/` — les fichiers des municipales 2026 font
-plus de 200 Mo au total, ne pas les committer) :
-
-- `elections-municipales-2026-resultats-du-premier-tour`
-- `elections-municipales-2026-resultats-du-second-tour` (inclut Paris / Lyon / Marseille par secteurs)
-- `elections-municipales-2026-listes-candidates-au-premier-tour`
-- `demandes-de-valeurs-foncieres` (DVF – prix immobiliers)
-- `insee-filosofi` (revenus / pauvreté par commune)
-- `populations-legales` (INSEE)
-- `admin-express` (IGN – géométries des communes)
-- `quartiers-prioritaires-de-la-politique-de-la-ville` (QPV)
-
-## 5. Méthode de scoring (cible)
-
-Score 0–100 par commune :
-
-- échantillon : orientation municipale (820 communes connues), marge du vainqueur, abstention ;
-- géographie : densité, accessibilité, QPV/ZRR ;
-- économie : revenu médian FILosofi, taux de pauvreté, emploi ;
-- démographie : évolution de population, âge médian, part des ménages ;
-- marché immobilier : prix médian au m² (DVF), volume de transactions.
-
-Segments : `A – prioritaire`, `B – à fort potentiel`, `C – à surveiller`, `D – secondaire`.
+Détail par couche : [docs/references.md](references.md).
 
 ## 6. Bonnes pratiques
 
-- Ne **jamais committer** les gros sources (~200 Mo) ni les tokens : cache via l'étape d'ingestion.
-- Versionner les sorties sur une branche dédiée (`data/villes-score`) et ouvrir une PR configurable.
-- Journaliser les SHA des datasets consommés pour la reproductibilité.
+- Ne **jamais committer** les sources brutes (~200 Mo à ~5,6 Go) ni les tokens : caches locaux
+  (`/workspace/elections_stab/cache_*`, exclus du dépôt) ;
+- publier les sorties via une branche dédiée + PR (jamais de push direct sur `main`) ;
+- journaliser les SHA/millésimes des datasets consommés (cf. docs/references.md) pour la
+  reproductibilité.

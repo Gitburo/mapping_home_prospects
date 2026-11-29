@@ -11,7 +11,7 @@ Légende : ☐ à faire · ◐ en cours · ☑ fait et vérifié
 - [x] **REF-01** — Résultats municipales 2026, 1er tour (communes) — socle posé du classement politique. ☑ vérifié (cf. [`checks/`](../checks/))
 - [x] **REF-02** — Résultats municipales 2026, 2e tour (communes + secteurs Paris/Lyon/Marseille) — tour décisif. ☑ vérifié
 - [x] **REF-03** — Candidatures 1er tour (têtes de liste) — identification des maires. ☑ vérifié
-- [ ] **REF-04** — Répertoire national des élus (RNE) — enrichissement des 820 maires (parti, mandats).
+- [ ] **REF-04** — Répertoire national des élus (RNE) — enrichissement des maires des communes cartographiées (parti, mandats).
 - [x] **REF-05** — Présidentielle 2022 + députés législatives 2024 (couches communes/circonscriptions) — indicateur de **stabilité politique** (municipales 2020 + prés. 2022 + lég. 2022 + lég. 2024, 4 scrutins, rien avant 2020). ☑ vérifié (cf. check-07)
 
 ## Courant géographique
@@ -47,4 +47,4 @@ Légende : ☐ à faire · ◐ en cours · ☑ fait et vérifié
 ## Production
 
 - [x] Score composite calculé côté application via **réglettes interactives** (pondérations + filtres, aucun seuil figé) — à calibrer avec les retours d'usage.
-- [ ] Export automatique CSV + XLSX vers une branche `data/score-communes`.
+- [ ] Régénération planifiée du snapshot (workflow Mistral ou cron : scripts de couches → `build_snapshot.py` → commit/push → redéploiement).
